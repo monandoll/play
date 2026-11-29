@@ -1,0 +1,12 @@
+.tf{display:flex;flex-direction:column;gap:10px;font-family:var(--px);width:100%;align-items:center}
+.tf.is-bad{animation:tf-bad .3s steps(3)}
+@keyframes tf-bad{from{background:#5a100a}to{background:transparent}}
+.tf-hud{margin:0;display:flex;justify-content:space-between;width:100%;font-size:14px;color:var(--dim)}
+.tf-strike{color:var(--red);letter-spacing:4px}
+.tf-field{position:relative;width:100%;max-width:560px;aspect-ratio:16/10;border:2px solid var(--line)}
+.tf-dot{position:absolute;width:20px;height:20px;transform:translate(-50%,-50%)}
+.tf-dot.is-enemy{background:var(--red);transform:translate(-50%,-50%) rotate(45deg)}
+.tf-dot.is-ally{border:5px solid var(--cyan);border-radius:50%}
+.tf-status{margin:0;font-weight:700;text-align:center;min-height:1.7em;font-size:14px}
+.tf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px}
+.tf-row .btn{min-height:56px;font-size:16px}

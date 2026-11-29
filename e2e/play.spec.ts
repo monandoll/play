@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { SEED, start, playSapl, playReaction, playFlick, playTrack, playIff, playMinimap, playTiming, expectResult } from './helpers';
+import { SEED, start, playSapl, playReaction, playFlick, playTrack, playIff, playMinimap, playTiming, playBlackout, playCooldown, playTeamfight, expectResult } from './helpers';
 
 test('사플 테스트 완주 → 점수·나이대 → 도전 링크 → 같은 문제로 비교', async ({ page }) => {
   await page.goto(`t/sapl/?s=${SEED}`);
@@ -66,8 +66,8 @@ test('FPS 피지컬 테스트: 3종목 이어서 → 종합 점수·유형', asy
 
 test('깨진 도전 링크는 무시하고 새 문제로 시작', async ({ page }) => {
   await page.goto('t/sapl/?s=abc&p=99999');
+  await expect(page.locator('[data-start]')).toBeEnabled({ timeout: 20_000 }); // 긴 테스트와 같이 돌 때 스크립트 로드가 늦을 수 있다
   await expect(page.locator('[data-versus]')).toBeHidden();
-  await expect(page.locator('[data-start]')).toBeEnabled();
 });
 
 test('트래킹 에임 완주', async ({ page }) => {
@@ -109,4 +109,41 @@ test('게이머 체력장: 7종목 이어서 → 기록표, 내 기록에 저장
   await page.goto('me/');
   await expect(page.locator('tr[data-id="all"] [data-best]')).toHaveText(`${score}점`);
   await expect(page.locator('tr[data-id="all"] [data-first]')).toHaveText(`${score}점`);
+});
+
+test('암전 서바이벌: 40웨이브 완주(아군은 건드리지 않는다)', async ({ page }) => {
+  test.setTimeout(200_000);
+  await page.goto(`t/blackout/?s=${SEED}`); await start(page); await playBlackout(page, SEED);
+  expect(await expectResult(page)).toBe(1000);
+  await expect(page.locator('.slip-t')).toContainText('40 / 40');
+  await expect(page.locator('[data-rank]')).toContainText('S');
+});
+
+test('쿨타임 테스트: 75초 완주, 헛손질 없음', async ({ page }) => {
+  test.setTimeout(200_000);
+  await page.goto(`t/cooldown/?s=${SEED}`); await start(page); await playCooldown(page, SEED);
+  await expect(page.locator('[data-result]')).toBeVisible({ timeout: 100_000 });
+  expect(await expectResult(page)).toBeGreaterThan(700);
+  await expect(page.locator('.slip-t')).toContainText('0번');
+});
+
+test('한타 각 테스트: 30판 완주', async ({ page }) => {
+  test.setTimeout(200_000);
+  await page.goto(`t/teamfight/?s=${SEED}`); await start(page); await playTeamfight(page, SEED);
+  expect(await expectResult(page)).toBeGreaterThan(900);
+  await expect(page.locator('.slip-t')).toContainText('30 / 30');
+});
+
+test('한타 각 테스트: 3번 틀리면 끝난다', async ({ page }) => {
+  await page.goto(`t/teamfight/?s=${SEED}`); await start(page);
+  for (let k = 0; k < 3; k++) {
+    await expect(page.locator(`.tf[data-round="${k}"]:is([data-phase="show"],[data-phase="ask"])`)).toBeVisible({ timeout: 10_000 });
+    const text = await page.evaluate(() => 0); void text;
+    // 일부러 반대로 고른다
+    const { makeRounds } = await import('../src/tests/teamfight/score');
+    const r = makeRounds(SEED)[k];
+    await page.locator(`[data-answer="${r.ally > r.enemy ? 'retreat' : 'fight'}"]`).dispatchEvent('pointerdown');
+  }
+  expect(await expectResult(page)).toBe(0);
+  await expect(page.locator('.slip-t')).toContainText('3 / 30');
 });

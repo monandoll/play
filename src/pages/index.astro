@@ -10,7 +10,7 @@ const cats = [...new Set(TESTS.map((t) => t.category))];
 const main = BUNDLES[0];
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: absUrl('/', Astro.site), inLanguage: 'ko' }];
 ---
-<Base title={`게이머 체력장 — 7종목 게임 피지컬 테스트 | ${SITE_NAME}`} description="귀, 반응, 에임, 판단, 기억, 타이밍을 재는 게이머 체력장. 사플 테스트, 반응속도 대결, 플릭·트래킹 에임 등 7종목. 로그인 없이 바로 시작하고, 끝나면 같은 문제로 붙는 도전 링크가 나옵니다." path="/" jsonld={jsonld}>
+<Base title={`게이머 체력장 — 게임 피지컬 테스트 10종 | ${SITE_NAME}`} description="귀, 반응, 에임, 판단, 기억, 타이밍을 재는 게이머 체력장. 사플 테스트, 반응속도 대결, 에임, 암전 서바이벌, 쿨타임 테스트 등 10종목. 로그인 없이 바로 시작하고, 끝나면 같은 문제로 붙는 도전 링크가 나옵니다." path="/" jsonld={jsonld}>
   <div class="title">
     <Fragment set:html={spriteSvg('hi', 84)} />
     <div>
@@ -21,11 +21,11 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SI
   <p class="press"><a href={url(`/d/${main.slug}/`)}><span class="blink"><span class="on-key">PRESS SPACE</span><span class="on-touch">TAP HERE</span></span> — 전 종목 시작</a></p>
 
   <Select />
-  <p class="keys on-key">↑↓ 고르기 · ENTER 시작 · 1~{TESTS.length} 종목 바로 가기 · SPACE 전 종목</p>
+  <p class="keys on-key">↑↓ 고르기 · ENTER 시작 · 1~9 종목 바로 가기 · SPACE 전 종목</p>
 
   <div class="doc">
     <h2>HOW TO PLAY</h2>
-    <p>달리기 대신 귀, 반응, 에임, 판단, 기억, 타이밍을 잽니다. 종목을 하나 고르거나 전 종목을 이어서 하면, 끝날 때 등급(S~E)과 점수, 게임 나이대가 나옵니다.</p>
+    <p>달리기 대신 귀, 반응, 에임, 판단, 기억, 타이밍을 잽니다. 01~07은 20~40초짜리 측정이고, 08~10은 갈수록 어려워지는 긴 게임입니다. 끝날 때 등급(S~E)과 점수, 게임 나이대가 나옵니다.</p>
 
     <h2>VS — 친구랑 붙는 법</h2>
     <ol>

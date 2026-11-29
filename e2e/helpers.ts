@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import { makeRounds as saplRounds } from '../src/tests/sapl/score';
 import { makeRounds as mapRounds } from '../src/tests/minimap/score';
+import { makeWaves } from '../src/tests/blackout/score';
+import { makeSkills } from '../src/tests/cooldown/score';
+import { makeRounds as fightRounds } from '../src/tests/teamfight/score';
 
 export const SEED = 4242;
 
@@ -8,7 +11,7 @@ export async function start(page: Page) {
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
   page.on('console', (m) => { if (m.type() === 'error') console.log('[console]', m.text()); });
   const btn = page.locator('[data-start]');
-  await expect(btn).toBeEnabled();
+  await expect(btn).toBeEnabled({ timeout: 20_000 });
   await btn.click();
 }
 
@@ -119,4 +122,41 @@ export async function playTiming(page: Page) {
     };
     step();
   }));
+}
+
+/** 암전 서바이벌: 적은 정확히 막고 아군은 지나가게 둔다. */
+export async function playBlackout(page: Page, seed: number) {
+  await page.locator('[data-go]').click();
+  const waves = makeWaves(seed);
+  for (let k = 0; k < waves.length; k++) {
+    await expect(page.locator(`.bo[data-wave="${k}"][data-open="1"]`)).toBeVisible({ timeout: 10_000 });
+    if (waves[k].friendly) { await expect(page.locator(`.bo[data-wave="${k}"][data-open="1"]`)).toHaveCount(0, { timeout: 10_000 }); continue; }
+    await page.waitForTimeout(200);
+    await page.locator(`.bo-dir[data-dir="${waves[k].dir}"]`).dispatchEvent('pointerdown');
+  }
+}
+
+/** 쿨타임 테스트: 자기 시계로 쿨타임이 돌 때마다 누른다(화면의 게이지를 읽지 않는다). */
+export async function playCooldown(page: Page, seed: number) {
+  await expect(page.locator('[data-skill="0"]')).toBeVisible();
+  await page.evaluate((cds) => new Promise<void>((done) => {
+    const next = cds.map(() => 0);
+    const step = () => {
+      const b0 = document.querySelector('[data-skill="0"]');
+      if (!b0) return done();
+      const now = performance.now();
+      cds.forEach((cd, i) => { if (now >= next[i]) { document.querySelector(`[data-skill="${i}"]`)!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); next[i] = performance.now() + cd + 90; } });
+      requestAnimationFrame(step);
+    };
+    setTimeout(step, 120);
+  }), makeSkills(seed));
+}
+
+/** 한타 각: 시드로 정답을 알고 고른다. */
+export async function playTeamfight(page: Page, seed: number) {
+  const rounds = fightRounds(seed);
+  for (let k = 0; k < rounds.length; k++) {
+    await expect(page.locator(`.tf[data-round="${k}"]:is([data-phase="show"],[data-phase="ask"])`)).toBeVisible({ timeout: 10_000 });
+    await page.locator(`[data-answer="${rounds[k].ally > rounds[k].enemy ? 'fight' : 'retreat'}"]`).dispatchEvent('pointerdown');
+  }
 }
