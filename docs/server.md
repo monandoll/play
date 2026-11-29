@@ -45,3 +45,8 @@ printf 'SALT="local"\nADMIN_TOKEN="local-admin-token"\n' > .dev.vars
 npx wrangler d1 execute monandol-play --local --file schema.sql
 npx wrangler dev --local --port 8799
 ```
+
+## 운영 상태
+
+- 2026-11-30: 서버를 켰다. 주소 `https://monandol-play.wiwe.workers.dev`, D1 `monandol-play`(APAC). 비밀값 `SALT`, `ADMIN_TOKEN`은 Cloudflare에만 있고, 관리자 토큰 사본은 git에 올리지 않는 `.admin-token`에 있다.
+- 끄는 법: `src/lib/site.ts`의 `API_BASE` 기본값을 빈 문자열로 돌리고 배포한다. 기록까지 지우려면 `npx wrangler d1 execute monandol-play --remote --command "DELETE FROM events"`.
