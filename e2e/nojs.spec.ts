@@ -22,6 +22,7 @@ const pages = [
   { path: 't/recoil/', h1: '반동 제어 테스트', must: ['규칙', '연사', '자주 묻는 질문'] },
   { path: 't/command/', h1: '커맨드 입력 테스트', must: ['규칙', 'J K L', '자주 묻는 질문'] },
   { path: 't/strafe/', h1: '무빙샷 테스트', must: ['규칙', 'WASD', '자주 묻는 질문'] },
+  { path: 't/chisel/', h1: '돌 깎기', must: ['규칙', '납품', '깨질 확률', '자주 묻는 질문'] },
   { path: 'me/', h1: '내 기록', must: ['종목별 기록', '사플 테스트'] },
   { path: 'c/sound/', h1: '소리 테스트 모음', must: ['사플 테스트'] },
   { path: 'streamer/', h1: '방송에서 쓰기', must: ['사용법 3단계', 'OBS'] },

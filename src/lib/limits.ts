@@ -16,6 +16,7 @@ export const LIMITS: Record<string, { maxScore: number; minDurationMs: number; m
   recoil: { maxScore: 1000, minDurationMs: 2000, maxDurationMs: 180000 },
   command: { maxScore: 1000, minDurationMs: 8000, maxDurationMs: 90000 },
   strafe: { maxScore: 1000, minDurationMs: 800, maxDurationMs: 70000 },
+  chisel: { maxScore: 1000, minDurationMs: 2000, maxDurationMs: 1800000 },
   bonus: { maxScore: 1000, minDurationMs: 81000, maxDurationMs: 1200000 },
   all: { maxScore: 1000, minDurationMs: 60000, maxDurationMs: 1200000 },
   fps: { maxScore: 1000, minDurationMs: 19000, maxDurationMs: 600000 },

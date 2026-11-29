@@ -10,7 +10,7 @@ const cats = [...new Set(TESTS.map((t) => t.category))];
 const main = BUNDLES[0];
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: absUrl('/', Astro.site), inLanguage: 'ko' }];
 ---
-<Base title={`게이머 체력장 — 게임 피지컬 테스트와 아케이드 게임 16종 | ${SITE_NAME}`} description="귀, 반응, 에임, 판단, 기억, 타이밍을 재는 게이머 체력장. 사플 테스트, 반응속도 대결, 에임, 암전 서바이벌, 탄막 피하기, 반동 제어, 커맨드 입력 등 16종목. 로그인 없이 바로 시작하고, 끝나면 같은 문제로 붙는 도전 링크가 나옵니다." path="/" jsonld={jsonld}>
+<Base title={`게이머 체력장 — 게임 피지컬 테스트와 아케이드 게임 17종 | ${SITE_NAME}`} description="귀, 반응, 에임, 판단, 기억, 타이밍을 재는 게이머 체력장. 사플 테스트, 반응속도 대결, 에임, 암전 서바이벌, 탄막 피하기, 반동 제어, 돌 깎기 등 17종목. 로그인 없이 바로 시작하고, 끝나면 같은 문제로 붙는 도전 링크가 나옵니다." path="/" jsonld={jsonld}>
   <div class="title">
     <Fragment set:html={spriteSvg('hi', 84)} />
     <div>
@@ -25,7 +25,7 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SI
 
   <div class="doc">
     <h2>HOW TO PLAY</h2>
-    <p>달리기 대신 귀, 반응, 에임, 판단, 기억, 타이밍을 잽니다. 01~07은 20~40초짜리 측정, 08~10은 갈수록 어려워지는 긴 게임, 11~13은 옛 플래시 게임 같은 아케이드 게임, 14~16은 조작이 복잡한 HARD 게임입니다. 끝날 때 등급(S~E)과 점수, 게임 나이대가 나옵니다.</p>
+    <p>달리기 대신 귀, 반응, 에임, 판단, 기억, 타이밍을 잽니다. 01~07은 20~40초짜리 측정, 08~10은 갈수록 어려워지는 긴 게임, 11~13은 옛 플래시 게임 같은 아케이드 게임, 14~16은 조작이 복잡한 HARD 게임, 17은 욕심과 싸우는 돌 깎기입니다. 끝날 때 등급(S~E)과 점수, 게임 나이대가 나옵니다.</p>
 
     <h2>VS — 친구랑 붙는 법</h2>
     <ol>

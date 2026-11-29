@@ -255,3 +255,35 @@ test('무빙샷: 표적을 쏘면 점수가 오른다', async ({ page }) => {
   }), makeTargets(SEED));
   expect(await expectResult(page)).toBeGreaterThan(60); // 가만히 서 있어 일찍 죽더라도 몇 개는 잡는다
 });
+
+test('돌 깎기: 치지 않고 바로 납품만 하면 첫날 목표를 못 채우고 끝난다', async ({ page }) => {
+  await page.goto(`t/chisel/?s=${SEED}`); await start(page);
+  for (let i = 0; i < 4; i++) {
+    await expect(page.locator('.ch[data-phase="work"]')).toBeVisible({ timeout: 10_000 });
+    await page.locator('[data-bank]').dispatchEvent('pointerdown');
+    await expect(page.locator('.ch[data-phase="work"]')).toHaveCount(0);
+  }
+  expect(await expectResult(page)).toBe(71); // 40 / 70 을 채웠다: (0 + 40/70) / 8 × 1000
+  await expect(page.locator('.slip-t')).toContainText('40 / 70');
+});
+
+test('돌 깎기: 치면 값이 오르거나 깨지고, 목표를 채우면 상점이 열린다', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(`t/chisel/?s=${SEED}`); await start(page);
+  await expect(page.locator('.ch[data-phase="work"]')).toBeVisible();
+  await expect(page.locator('[data-value]')).toHaveText('10');
+  // 돌마다 두 번 치고 납품한다. 깨지면 다음 돌로 넘어간다. 상점이나 결과가 나올 때까지.
+  for (let guard = 0; guard < 40; guard++) {
+    if (await page.locator('.ch[data-phase="shop"], [data-result]').count()) break;
+    if (!(await page.locator('.ch[data-phase="work"]').count())) { await page.waitForTimeout(150); continue; }
+    const v = Number(await page.locator('[data-value]').textContent());
+    if (v >= 30) await page.locator('[data-bank]').dispatchEvent('pointerdown'); else await page.locator('[data-strike]').dispatchEvent('pointerdown');
+    await page.waitForTimeout(120);
+  }
+  await expect(page.locator('.ch[data-phase="shop"], [data-result]').first()).toBeVisible({ timeout: 20_000 });
+  if (await page.locator('.ch[data-phase="shop"]').count()) {
+    await expect(page.locator('[data-nextday]')).toContainText('목표 130');
+    await page.locator('[data-nextday]').click();
+    await expect(page.locator('.ch[data-day="1"][data-phase="work"]')).toBeVisible({ timeout: 10_000 });
+  }
+});

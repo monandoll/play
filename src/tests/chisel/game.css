@@ -1,0 +1,26 @@
+.ch{display:flex;flex-direction:column;gap:8px;font-family:var(--px);width:100%}
+.ch.is-hit{animation:ch-hit .3s steps(3)}
+@keyframes ch-hit{from{background:#f6c9c4}to{background:transparent}}
+.ch-hud{margin:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--dim);border-bottom:2px solid var(--fg);padding-bottom:8px}
+.ch-hud .ch-earn{color:var(--hl);font-weight:700}
+.ch-body{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ch-stone{height:170px}
+.ch-value{margin:0;font-size:16px}
+.ch-value b{font-size:40px;font-weight:700;line-height:1;margin-left:6px}
+.ch-value small{font-size:12px;color:var(--dim)}
+.ch-risk{margin:0;font-size:12.5px;color:var(--dim);text-align:center}
+.ch-risk b{color:var(--red);font-weight:700}
+.ch-bar{position:relative;width:min(100%,460px);height:26px;border:2px solid var(--fg);background:#f6c9c4;overflow:hidden}
+.ch-ok{position:absolute;top:0;bottom:0;background:var(--screen)}
+.ch-zone{position:absolute;top:0;bottom:0;background:var(--hl)}
+.ch-needle{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--fg)}
+.ch-msg{margin:0;font-weight:700;min-height:1.7em;text-align:center;font-size:14px}
+.ch-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ch-clear{margin:8px 0 0;font-weight:700;color:var(--green);text-align:center}
+.ch-coins{margin:0;font-size:14px}.ch-coins b{font-size:28px;color:var(--hl)}
+.ch-shop{list-style:none;margin:0;padding:0;width:min(100%,460px);border-top:2px solid var(--fg)}
+.ch-shop li{margin:0;border-bottom:1px solid var(--line)}
+.ch-shop .btn{width:100%;border:0;justify-content:flex-start;gap:10px;background:transparent;text-align:left}
+.ch-shop .btn small{color:var(--dim);font-weight:400;flex:1}
+.ch-shop .btn b{color:var(--hl)}
+.ch-shop .btn:hover:not(:disabled){background:var(--hl-soft);color:var(--fg)}
