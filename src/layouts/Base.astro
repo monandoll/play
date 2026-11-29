@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME, BRAND, BUSINESS_INFO, CONTACT, url, absUrl } from '../lib/site';
+import { SITE_NAME, BRAND, CONTACT_URL, CONTACT_LABEL, url, absUrl } from '../lib/site';
 import '../styles/global.css';
 interface Props { title: string; description: string; path: string; ogImage?: string; jsonld?: object[]; bare?: boolean; noindex?: boolean; }
 const { title, description, path, ogImage = '/og/default.png', jsonld = [], bare = false, noindex = false } = Astro.props;
@@ -42,8 +42,7 @@ const og = absUrl(ogImage, Astro.site);
 {!bare && (
 <footer class="foot">
   <p><a href={url('/')}>{SITE_NAME}</a> · <a href={url('/streamer/')}>방송에서 쓰기</a> · <a href={url('/me/')}>내 기록</a> · <a href={url('/about/')}>소개와 점수 원칙</a> · <a href={url('/privacy/')}>개인정보 안내</a></p>
-  <p>{BRAND}이 만듭니다. 여기 점수는 재미용이며 실제 능력·건강·나이를 판정하지 않습니다. 문의 {CONTACT}</p>
-  <p>{BUSINESS_INFO}</p>
+  <p>{BRAND}이 만듭니다. 여기 점수는 재미용이며 실제 능력·건강·나이를 판정하지 않습니다. <a href={CONTACT_URL} rel="noopener">{CONTACT_LABEL}</a></p>
 </footer>
 )}
 <style is:global>.visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>

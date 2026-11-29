@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SITE_NAME, BRAND, CONTACT, url } from '../../lib/site';
+import { SITE_NAME, BRAND, CONTACT_URL, CONTACT_LABEL, url } from '../../lib/site';
 import { AGE_BANDS } from '../../lib/age';
 ---
 <Base title={`소개와 점수 원칙 | ${SITE_NAME}`} description={`${SITE_NAME}가 점수를 재는 원칙: 같은 문제, 중앙값, 무효 조건, 첫 판 표시, 재미용 게임 나이대.`} path="/about/">
@@ -32,5 +32,6 @@ import { AGE_BANDS } from '../../lib/age';
   </ul>
 
   <h2>문의</h2>
-  <p>오류 제보, 방송 사용 제보, 삭제 요청: {CONTACT}</p>
+  <p>오류 제보, 방송 사용 제보, 삭제 요청은 <a href={CONTACT_URL} rel="noopener">{CONTACT_LABEL}</a>에 남겨 주세요. 공개 게시판이니 개인 정보는 적지 마세요.</p>
+  <p>{BRAND}은 개인이 취미로 운영합니다. 광고와 유료 기능이 없습니다.</p>
 </Base>
