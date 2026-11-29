@@ -1,34 +1,41 @@
-/** 게임 셸: 대기 → 진행 → 결과. 테스트 종류를 모른다. */
-import type { GameModule, GameResult, Grade } from './types';
+/** 게임 셸: 대기 → 진행(종목 1개 또는 여러 개) → 결과. 테스트 종류를 모른다. */
+import type { GameModule, GameResult, Grade, GameStat } from './types';
 import { parseChallenge, buildChallengeQuery, type InputKind, type Challenge } from './challenge';
 import { randomSeed } from './rng';
 import { cleanNickname } from './nickname';
 import { classifySource } from './source';
 import { track } from './events';
 import { drawCard } from './card';
+import { ageBand } from './age';
+import { combine } from '../bundles/combine';
 
-interface Boot { slug: string; title: string; maxScore: number; grades: Grade[]; pageUrl: string; siteName: string; siteUrl: string; eventsEndpoint: string; }
+export interface Boot {
+  id: string; title: string; maxScore: number; grades: Grade[];
+  steps: { slug: string; title: string }[];
+  types?: Record<string, { name: string; line: string }>;
+  pageUrl: string; siteName: string; siteUrl: string; eventsEndpoint: string;
+}
 
 const games = import.meta.glob<{ default: GameModule }>('../tests/*/game.ts');
 const $ = <T extends HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const store = {
   get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* 무시 */ } },
+  set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* 저장소가 막혀 있어도 계속 */ } },
 };
 
 export function boot(stage: HTMLElement): void {
   const b: Boot = JSON.parse(stage.dataset.boot!);
-  const loader = games[`../tests/${b.slug}/game.ts`];
-  if (!loader) return;
+  const multi = b.steps.length > 1;
   const challenge: Challenge | null = parseChallenge(new URLSearchParams(location.search), b.maxScore);
   const src = classifySource(location.href, document.referrer);
-  const base = { slug: b.slug, source: src.kind, sourceDetail: src.detail };
+  const base = { slug: b.id, source: src.kind, sourceDetail: src.detail };
+  const ev = (name: Parameters<typeof track>[0], props: Parameters<typeof track>[1] = {}) => track(name, { ...base, ...props }, b.eventsEndpoint);
   let input: InputKind = matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse';
   let seed = challenge?.seed ?? randomSeed();
   let current: { destroy(): void } | null = null;
   const gradeOf = (score: number) => b.grades.find((g) => score >= g.min) ?? b.grades[b.grades.length - 1];
-  track('visit', base, b.eventsEndpoint);
+  ev('visit');
 
   const idleHtml = stage.innerHTML;
   const showIdle = () => {
@@ -37,41 +44,83 @@ export function boot(stage: HTMLElement): void {
     if (v && challenge?.score !== undefined) {
       v.hidden = false;
       v.innerHTML = `<b>${esc(challenge.nick ?? '상대')}</b>님 기록 <b>${challenge.score}점</b>. 같은 문제로 붙습니다.`;
-    } else if (v && challenge) { v.hidden = false; v.textContent = '공유받은 문제 세트로 시작합니다.'; }
+    } else if (v && challenge) { v.hidden = false; v.textContent = '공유받은 문제로 시작합니다.'; }
     const start = $<HTMLButtonElement>(stage, '[data-start]');
     start.disabled = false;
     start.addEventListener('pointerdown', (e) => { input = e.pointerType === 'touch' ? 'touch' : 'mouse'; }, { once: true });
-    start.addEventListener('click', play, { once: true });
+    start.addEventListener('click', () => play(), { once: true });
   };
 
-  async function play() {
-    const mod = (await loader()).default;
-    const n = Number(store.get(`mnd_n_${b.slug}`) || '0') + 1;
-    store.set(`mnd_n_${b.slug}`, String(n));
-    track('start', { ...base, input }, b.eventsEndpoint);
-    stage.innerHTML = '';
-    current = mod.mount(stage, { seed, input, onDone: (r) => { current?.destroy(); current = null; showResult(r, n); } });
+  function play() {
+    const attempt = Number(store.get(`mnd_n_${b.id}`) || '0') + 1;
+    store.set(`mnd_n_${b.id}`, String(attempt));
+    ev('start', { input });
+    const done: { slug: string; title: string; r: GameResult }[] = [];
+    const t0 = performance.now();
+
+    const run = async (i: number) => {
+      const step = b.steps[i];
+      const mod = (await games[`../tests/${step.slug}/game.ts`]()).default;
+      stage.innerHTML = '';
+      current = mod.mount(stage, {
+        seed: seed + i, input,
+        onDone: (r) => {
+          current?.destroy(); current = null;
+          if (!r.valid) return showInvalid(r, () => run(i));
+          done.push({ slug: step.slug, title: step.title, r });
+          if (i + 1 < b.steps.length) return showBetween(i + 1);
+          finish();
+        },
+      });
+    };
+
+    const showBetween = (i: number) => {
+      const last = done[done.length - 1];
+      stage.innerHTML = `<div class="result" data-between><span class="badge">${i} / ${b.steps.length} 종목 끝</span>
+<p class="line">${esc(last.title)}</p><div class="score">${last.r.score}<small>/ 1000점</small></div>
+<dl class="stats">${last.r.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('')}</dl>
+<div class="actions"><button class="btn primary wide big" data-next>다음 종목: ${esc(b.steps[i].title)}</button></div></div>`;
+      $(stage, '[data-next]').addEventListener('click', () => { void run(i); }, { once: true });
+    };
+
+    const showInvalid = (r: GameResult, retry: () => void) => {
+      ev('complete', { input, valid: false, score: 0, durationMs: Math.round(r.durationMs) });
+      stage.innerHTML = `<div class="result" data-invalid><p class="grade">이번 판은 기록하지 않았어요</p><p class="line">${esc(r.invalidReason ?? '기록을 잴 수 없었어요.')}</p><div class="actions"><button class="btn primary wide" data-retry>${multi ? '이 종목 다시 하기' : '다시 하기'}</button></div></div>`;
+      $(stage, '[data-retry]').addEventListener('click', retry, { once: true });
+    };
+
+    const finish = () => {
+      let score: number, stats: GameStat[], typeName = '', typeLine = '';
+      if (multi) {
+        const c = combine(done.map((d) => ({ slug: d.slug, score: d.r.score })));
+        score = c.score; stats = done.map((d) => ({ label: d.title, value: `${d.r.score}점` }));
+        const t = b.types?.[c.best]; if (t) { typeName = t.name; typeLine = t.line; }
+      } else { score = done[0].r.score; stats = done[0].r.stats; }
+      const durationMs = multi ? performance.now() - t0 : done[0].r.durationMs;
+      ev('complete', { input, valid: true, score, durationMs: Math.round(durationMs) });
+      showResult({ score, stats, typeName, typeLine, attempt });
+    };
+
+    void run(0);
   }
 
-  function showResult(r: GameResult, attempt: number) {
-    track('complete', { ...base, input, score: r.score, valid: r.valid, durationMs: Math.round(r.durationMs) }, b.eventsEndpoint);
-    if (!r.valid) {
-      stage.innerHTML = `<div class="result"><p class="grade">이번 판은 무효예요</p><p class="line">${esc(r.invalidReason ?? '기록을 잴 수 없었어요.')}</p><div class="actions"><button class="btn primary wide" data-again>다시 하기</button></div></div>`;
-      $(stage, '[data-again]').addEventListener('click', () => { play(); });
-      return;
-    }
-    const g = gradeOf(r.score);
+  function showResult(x: { score: number; stats: GameStat[]; typeName: string; typeLine: string; attempt: number }) {
+    const g = gradeOf(x.score);
+    const age = ageBand(x.score, b.maxScore);
+    const headline = x.typeName || g.name;
+    const line = x.typeLine || g.line;
     let vsHtml = '', vsText: string | undefined;
     if (challenge?.score !== undefined && seed === challenge.seed) {
-      const d = r.score - challenge.score, who = challenge.nick ?? '상대';
+      const d = x.score - challenge.score, who = challenge.nick ?? '상대';
       vsText = d > 0 ? `${who}님을 ${d}점 차로 이겼다` : d < 0 ? `${who}님에게 ${-d}점 차로 졌다` : `${who}님과 동점`;
-      vsHtml = `<p class="vs ${d > 0 ? 'win' : d < 0 ? 'lose' : ''}" data-vs>${esc(vsText)} (${challenge.score}점 → ${r.score}점)</p>`;
+      vsHtml = `<p class="vs ${d > 0 ? 'win' : d < 0 ? 'lose' : ''}" data-vs>${esc(vsText)} (${challenge.score}점 대 ${x.score}점)</p>`;
     }
-    stage.innerHTML = `<div class="result" data-result data-score="${r.score}">
-<span class="badge">${attempt === 1 ? '첫 판 기록' : attempt + '번째 판'} · ${input === 'touch' ? '터치' : '마우스'}</span>
-<div class="score">${r.score}<small>/ ${b.maxScore}점</small></div>
-<p class="grade">${esc(g.name)}</p><p class="line">${esc(g.line)}</p>${vsHtml}
-<dl class="stats">${r.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('')}</dl>
+    stage.innerHTML = `<div class="result" data-result data-score="${x.score}">
+<span class="badge" data-attempt>${x.attempt === 1 ? '첫 판 기록' : x.attempt + '번째 판'} · ${input === 'touch' ? '터치' : '마우스'}</span>
+<div class="score">${x.score}<small>/ ${b.maxScore}점</small></div>
+<p class="age">게임 나이대 <b data-age>${esc(age)}</b></p>
+<p class="grade">${esc(headline)}</p><p class="line">${esc(line)}</p>${x.typeName ? `<p class="line">등급: ${esc(g.name)}</p>` : ''}${vsHtml}
+<dl class="stats">${x.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('')}</dl>
 <div class="field"><label for="nick">닉네임</label><input id="nick" maxlength="12" autocomplete="off" placeholder="도전 링크에 표시돼요" value="${esc(store.get('mnd_nick') ?? '')}"></div>
 <div class="actions">
 <button class="btn primary wide" data-link>도전 링크 복사 — 같은 문제로 붙기</button>
@@ -79,40 +128,40 @@ export function boot(stage: HTMLElement): void {
 <button class="btn" data-share>공유</button>
 <button class="btn" data-same>같은 문제 다시</button>
 <button class="btn" data-again>새 문제로 다시</button>
-</div><p class="toast" role="status" data-toast></p></div>`;
+</div><p class="toast" role="status" data-toast></p>
+<p class="fine">게임 나이대는 점수에 붙인 재미용 이름표예요. 실제 나이와는 관계없어요.</p></div>`;
     const toast = (m: string) => { $(stage, '[data-toast]').textContent = m; };
     const nickEl = $<HTMLInputElement>(stage, '#nick');
     const nick = () => { const c = cleanNickname(nickEl.value); if (c.ok) store.set('mnd_nick', c.value); return c.ok ? c.value : undefined; };
-    const link = () => `${b.pageUrl}?${buildChallengeQuery({ seed, score: r.score, nick: nick(), input, room: challenge?.room })}`;
-    const text = () => `${b.title} ${r.score}점 (${g.name}). 같은 문제로 붙어 보세요.`;
-    const card = () => drawCard({ site: b.siteName, siteUrl: b.siteUrl, title: b.title, score: r.score, maxScore: b.maxScore, grade: g.name, line: g.line, stats: r.stats, nick: nick(), attempt, versus: vsText });
+    const link = () => `${b.pageUrl}?${buildChallengeQuery({ seed, score: x.score, nick: nick(), input, room: challenge?.room })}`;
+    const text = () => `${b.title} ${x.score}점, 게임 나이대 ${age} (${headline}). 같은 문제로 붙어 보세요.`;
+    const card = () => drawCard({ site: b.siteName, siteUrl: b.siteUrl, title: b.title, score: x.score, maxScore: b.maxScore, grade: headline, age, line, stats: x.stats, nick: nick(), attempt: x.attempt, versus: vsText });
     const toBlob = () => new Promise<Blob | null>((res) => card().toBlob(res, 'image/png'));
     nickEl.addEventListener('change', () => { if (nickEl.value.trim() && !cleanNickname(nickEl.value).ok) toast('이 닉네임은 쓸 수 없어요. 다른 걸로 적어 주세요.'); });
     $(stage, '[data-link]').addEventListener('click', async () => {
-      const l = link();
+      const l = link(); stage.dataset.lastLink = l;
       try { await navigator.clipboard.writeText(l); toast('도전 링크를 복사했어요. 채팅창에 붙여 넣으세요.'); }
-      catch { prompt('이 링크를 복사하세요', l); }
-      (stage as HTMLElement).dataset.lastLink = l;
-      track('share', { ...base, via: 'link' }, b.eventsEndpoint);
+      catch { toast('복사가 막혀 있어요. 아래 주소를 직접 복사하세요: ' + l); }
+      ev('share', { via: 'link' });
     });
     $(stage, '[data-save]').addEventListener('click', async () => {
       const blob = await toBlob(); if (!blob) return;
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${b.slug}-${r.score}.png`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${b.id}-${x.score}.png`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('결과 이미지를 저장했어요.');
-      track('share', { ...base, via: 'image' }, b.eventsEndpoint);
+      ev('share', { via: 'image' });
     });
     const shareBtn = $<HTMLButtonElement>(stage, '[data-share]');
     if (!navigator.share) shareBtn.hidden = true;
     shareBtn.addEventListener('click', async () => {
       try {
         const blob = await toBlob();
-        const file = blob && new File([blob], `${b.slug}.png`, { type: 'image/png' });
+        const file = blob && new File([blob], `${b.id}.png`, { type: 'image/png' });
         const data: ShareData = { title: b.title, text: text(), url: link() };
         if (file && navigator.canShare?.({ files: [file] })) data.files = [file];
-        await navigator.share(data); track('share', { ...base, via: 'webshare' }, b.eventsEndpoint);
-      } catch { /* 취소 */ }
+        await navigator.share(data); ev('share', { via: 'webshare' });
+      } catch { /* 공유 창을 닫은 경우 */ }
     });
-    $(stage, '[data-same]').addEventListener('click', () => { play(); });
+    $(stage, '[data-same]').addEventListener('click', () => play());
     $(stage, '[data-again]').addEventListener('click', () => { seed = randomSeed(); play(); });
   }
 

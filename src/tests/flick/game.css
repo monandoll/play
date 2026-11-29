@@ -1,0 +1,7 @@
+.fk-field{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+.fk-field.is-miss{animation:fk-miss .18s}
+@keyframes fk-miss{from{background:rgba(255,107,74,.22)}to{background:transparent}}
+.fk-hud{position:absolute;top:10px;left:14px;margin:0;font-weight:700;color:var(--text-2);font-variant-numeric:tabular-nums;pointer-events:none}
+.fk-dot{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;border:4px solid var(--accent-ink);background:var(--accent);box-shadow:0 0 0 3px var(--accent);cursor:crosshair;padding:0;touch-action:none}
+.fk-dot.is-touch{width:64px;height:64px}
+.fk-dot[hidden]{display:none}

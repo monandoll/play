@@ -55,3 +55,10 @@ export interface GameModule {
 export function gradeFor(config: Pick<TestConfig, 'grades'>, score: number): Grade {
   return config.grades.find((g) => score >= g.min) ?? config.grades[config.grades.length - 1];
 }
+
+/** 묶음 진단: 테스트 여러 개를 이어서 하고 평균을 낸다. */
+export interface BundleConfig extends Omit<TestConfig, 'category' | 'order'> {
+  tests: string[];
+  /** 가장 높은 종목에 따라 붙는 유형 이름 */
+  types: Record<string, { name: string; line: string }>;
+}

@@ -1,6 +1,6 @@
 import type { GameStat } from './types';
 
-export interface CardData { site: string; siteUrl: string; title: string; score: number; maxScore: number; grade: string; line: string; stats: GameStat[]; nick?: string; attempt: number; versus?: string; }
+export interface CardData { site: string; siteUrl: string; title: string; score: number; maxScore: number; grade: string; age: string; line: string; stats: GameStat[]; nick?: string; attempt: number; versus?: string; }
 
 /** 결과 이미지(1200x630). 사이트 주소를 항상 넣는다. */
 export function drawCard(c: CardData): HTMLCanvasElement {
@@ -20,7 +20,7 @@ export function drawCard(c: CardData): HTMLCanvasElement {
   const s = String(c.score); g.fillText(s, 56, 400);
   const sw = g.measureText(s).width;
   g.fillStyle = '#a9adb6'; g.font = font(600, 44); g.fillText(`/ ${c.maxScore}점`, 56 + sw + 22, 400);
-  g.fillStyle = '#d4ff3a'; g.font = font(800, 56); g.fillText(c.grade, 64, 478);
+  g.fillStyle = '#d4ff3a'; g.font = font(800, 52); g.fillText('게임 나이대 ' + c.age + ' · ' + c.grade, 64, 478);
   g.fillStyle = '#f2f0ea'; g.font = font(500, 30); g.fillText(c.versus ?? c.line, 64, 528);
   g.textAlign = 'right'; let y = 300;
   for (const st of c.stats.slice(0, 4)) {

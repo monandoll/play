@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE_NAME, BRAND, CONTACT, url } from '../../lib/site';
+import { AGE_BANDS } from '../../lib/age';
+---
+<Base title={`소개와 점수 원칙 | ${SITE_NAME}`} description={`${SITE_NAME}가 점수를 재는 원칙: 같은 문제, 중앙값, 무효 조건, 첫 판 표시, 재미용 게임 나이대.`} path="/about/">
+  <nav class="crumbs" aria-label="위치"><a href={url('/')}>전체</a> › 소개</nav>
+  <h1>소개와 점수 원칙</h1>
+  <p class="lede">{SITE_NAME}는 {BRAND}이 만드는 게이머용 테스트 모음입니다. 로그인 없이 바로 시작하고, 끝나면 같은 문제로 붙는 도전 링크가 나옵니다.</p>
+
+  <h2>점수를 재는 원칙</h2>
+  <ul>
+    <li><strong>재미용입니다.</strong> 여기 점수는 실제 능력, 건강, 청력, 나이, 지능을 판정하지 않습니다.</li>
+    <li><strong>계산식을 공개합니다.</strong> 테스트마다 점수가 어떻게 나오는지, 무엇이 무효인지 페이지에 적습니다.</li>
+    <li><strong>같은 문제로 비교합니다.</strong> 문제는 번호로 만들고, 도전 링크에 그 번호가 들어갑니다.</li>
+    <li><strong>시간은 화면이 실제로 바뀐 프레임부터 잽니다.</strong> 여러 번 잰 값은 평균이 아니라 중앙값을 씁니다.</li>
+    <li><strong>사람이 낼 수 없는 속도는 무효입니다.</strong> 진행 중에 다른 탭으로 갔다 와도 무효입니다.</li>
+    <li><strong>몇 번째 판인지 적습니다.</strong> 결과와 결과 이미지에 "첫 판 기록" 또는 "N번째 판"이 표시됩니다.</li>
+    <li><strong>입력 방식을 적습니다.</strong> 마우스와 터치는 조건이 달라 따로 비교하는 것을 권합니다.</li>
+  </ul>
+
+  <h2 id="age">게임 나이대</h2>
+  <p>점수 비율에 붙이는 재미용 이름표입니다. 통계나 연구에 근거한 값이 아니고, 실제 나이와는 관계가 없습니다.</p>
+  <table><thead><tr><th>만점 대비 점수</th><th>게임 나이대</th></tr></thead>
+    <tbody>{AGE_BANDS.map((a) => <tr><td class="num">{a.min === 0 ? '30% 미만' : Math.round(a.min * 100) + '% 이상'}</td><td>{a.name}</td></tr>)}</tbody></table>
+
+  <h2>쓰지 않는 것</h2>
+  <ul>
+    <li>게임 회사의 캐릭터, 아이콘, 효과음, 고유 명칭을 쓰지 않습니다. 소리와 그림은 직접 만듭니다.</li>
+    <li>게임 진행 중에는 광고를 띄우지 않습니다. 지금은 광고가 없습니다.</li>
+    <li>로그인, 회원 가입, 메일 수집이 없습니다.</li>
+  </ul>
+
+  <h2>문의</h2>
+  <p>오류 제보, 방송 사용 제보, 삭제 요청: {CONTACT}</p>
+</Base>
