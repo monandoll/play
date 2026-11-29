@@ -51,7 +51,7 @@
 1. `docs/plans/NN-<slug>.md`에 계획(키워드, 규칙, 점수식, 무효 조건)을 쓴다.
 2. `src/tests/<slug>/score.test.ts`를 먼저 쓰고 실패를 확인한다 → `test:` 커밋.
 3. `score.ts`, `config.ts`, `game.ts`를 쓴다 → `feat:` 커밋.
-4. `src/tests/registry.ts`에 한 줄 추가한다. 페이지, 허브, sitemap, OG 이미지, 오버레이는 자동으로 생긴다.
+4. `src/lib/limits.ts`에 한 줄 추가하고 `node scripts/make-og.mjs`로 OG 이미지를 만든다. 페이지, 허브, sitemap, 오버레이는 `config.ts`만 있으면 자동으로 생긴다.
 5. `e2e/`에 완주 테스트를 추가한다.
 6. `npm test && npm run build && npm run check:seo && npm run test:e2e`.
 7. 정리 → `refactor:` 커밋. main에 올리면 CI가 배포한다.

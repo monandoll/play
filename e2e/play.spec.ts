@@ -1,0 +1,71 @@
+import { test, expect } from '@playwright/test';
+import { SEED, start, playSapl, playReaction, playFlick, expectResult } from './helpers';
+
+test('사플 테스트 완주 → 점수·나이대 → 도전 링크 → 같은 문제로 비교', async ({ page }) => {
+  await page.goto(`t/sapl/?s=${SEED}`);
+  await expect(page.locator('[data-versus]')).toContainText('공유받은 문제');
+  await start(page);
+  await playSapl(page, SEED);
+  const score = await expectResult(page);
+  expect(score).toBeGreaterThanOrEqual(800); // 전부 정답이면 800점 이상
+  await expect(page.locator('[data-attempt]')).toContainText('첫 판 기록');
+
+  await page.locator('#nick').fill('테스터');
+  await page.locator('[data-link]').click();
+  await expect(page.locator('[data-toast]')).toContainText('도전 링크');
+  const link = await page.locator('#stage').getAttribute('data-last-link');
+  expect(link).toContain(`s=${SEED}`); expect(link).toContain(`p=${score}`);
+
+  // 받은 사람 입장: 같은 문제, 상대 기록 표시, 끝나면 비교
+  expect(link!.startsWith('https://monandoll.github.io/play/t/sapl/?')).toBe(true);
+  await page.goto("t/sapl/" + new URL(link!).search); // 배포 주소 대신 로컬 미리보기로
+  await expect(page.locator('[data-versus]')).toContainText('테스터');
+  await expect(page.locator('[data-versus]')).toContainText(`${score}점`);
+  await start(page);
+  await playSapl(page, SEED);
+  await expectResult(page);
+  await expect(page.locator('[data-vs]')).toBeVisible();
+  await expect(page.locator('[data-attempt]')).toContainText('2번째 판');
+});
+
+test('결과 이미지 저장', async ({ page }) => {
+  await page.goto(`t/flick/?s=${SEED}`);
+  await start(page);
+  await playFlick(page);
+  const score = await expectResult(page);
+  expect(score).toBeGreaterThan(500);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-save]').click()]);
+  expect(dl.suggestedFilename()).toBe(`flick-${score}.png`);
+});
+
+test('반응속도 대결 완주(속임 신호는 참는다)', async ({ page }) => {
+  await page.goto(`t/reaction/?s=${SEED}`);
+  await start(page);
+  await playReaction(page);
+  const score = await expectResult(page);
+  expect(score).toBeGreaterThan(300);
+  await expect(page.locator('.stats')).toContainText('실수');
+  await expect(page.locator('.stats')).toContainText('0번');
+});
+
+test('FPS 피지컬 테스트: 3종목 이어서 → 종합 점수·유형', async ({ page }) => {
+  await page.goto(`d/fps/?s=${SEED}`);
+  await start(page);
+  await playSapl(page, SEED);
+  await expect(page.locator('[data-between]')).toContainText('1 / 3');
+  await page.locator('[data-next]').click();
+  await playReaction(page);
+  await expect(page.locator('[data-between]')).toContainText('2 / 3');
+  await page.locator('[data-next]').click();
+  await playFlick(page);
+  const score = await expectResult(page);
+  expect(score).toBeGreaterThan(400);
+  await expect(page.locator('.result .grade')).toContainText('타입');
+  await expect(page.locator('.stats')).toContainText('사플 테스트');
+});
+
+test('깨진 도전 링크는 무시하고 새 문제로 시작', async ({ page }) => {
+  await page.goto('t/sapl/?s=abc&p=99999');
+  await expect(page.locator('[data-versus]')).toBeHidden();
+  await expect(page.locator('[data-start]')).toBeEnabled();
+});

@@ -1,0 +1,68 @@
+# 새 테스트 추가 절차
+
+목표 시간: 1~2일. 틀(`src/lib`, `src/layouts`, `src/pages`, `src/components`)은 고치지 않는다.
+
+## 1. 계획
+
+`docs/plans/NN-<slug>.md`에 적는다: 주요 키워드 1개(구글·네이버 1페이지 확인 결과와 함께), 규칙, 점수식, 무효 조건, 한 판 길이.
+
+## 2. 점수 테스트 먼저 (RED)
+
+`src/tests/<slug>/score.test.ts`. 최소한 다음을 넣는다.
+
+- 같은 시드 → 같은 문제
+- 점수 경계값(만점, 0점, 중간)
+- 무효 조건(너무 빠른 입력, 탭 이탈)
+- 만점은 1000
+
+`npm test`가 실패하는 것을 확인하고 `test:` 커밋.
+
+## 3. 구현
+
+| 파일 | 내용 |
+|---|---|
+| `score.ts` | 순수 함수. `createRng(seed)`로 문제를 만든다. DOM을 건드리지 않는다 |
+| `config.ts` | `TestConfig`. `...LIMITS.<slug>`로 한계를 가져온다. 본문은 직접 쓴다: 규칙, 점수 계산(첫 줄은 "무엇을 재는지" 한 문장), 팁 5개 안팎, 기기별 차이, FAQ 6개 이상, 등급 6단계 |
+| `game.ts` | `GameModule`. `mount(stage, ctx)`에서 화면을 만들고 끝나면 `ctx.onDone(result)`. 시간은 `onNextFrame`으로 시작 시각을 찍고 `event.timeStamp`로 끝을 잰다. `watchLeave()`로 탭 이탈을 본다 |
+| `game.css` | 게임 화면 스타일. 클래스 앞에 테스트 약어를 붙인다 |
+| `src/lib/limits.ts` | 한 줄 추가: 만점, 최소·최대 소요 시간(순위 서버 검증에 쓰인다) |
+
+`config.ts`를 두면 페이지(`/t/<slug>/`), 홈 카드, 분류 허브, sitemap, 오버레이, "다음 테스트" 링크가 자동으로 생긴다. 새 분류가 필요하면 `src/lib/categories.ts`에 추가한다.
+
+`feat:` 커밋.
+
+## 4. OG 이미지
+
+```
+node scripts/make-og.mjs
+```
+
+`public/og/<slug>.png`가 생긴다. 커밋한다.
+
+## 5. E2E
+
+`e2e/helpers.ts`에 완주 도우미를 추가하고 `e2e/play.spec.ts`에 완주 테스트, `e2e/nojs.spec.ts`의 목록에 한 줄을 넣는다.
+
+## 6. 검사
+
+```
+npm test && npm run build && npm run check:seo && npm run test:e2e
+```
+
+## 7. 묶음에 넣기(선택)
+
+`src/bundles/<bundle>.ts`의 `tests` 배열과 `types`에 추가한다. 묶음 점수는 종목 평균이라 계산식을 고칠 필요가 없다.
+
+## 8. 배포와 색인
+
+main에 올리면 CI가 검사하고 배포한다. 배포 뒤 Search Console과 서치어드바이저에서 새 주소의 색인을 요청한다(오너 승인 사항).
+
+## 실제로 해 본 기록
+
+| 테스트 | 틀을 고쳤나 | 걸린 일 |
+|---|---|---|
+| 사플 테스트 (첫 번째) | 틀을 같이 만듦 | — |
+| 반응속도 대결 (두 번째) | 아니오 | 폴더 1개(4파일) + `limits.ts` 1줄 + 분류 문구. 페이지·허브·sitemap·오버레이는 자동 생성 확인 |
+| 플릭 에임 테스트 (세 번째) | 아니오 | 폴더 1개(4파일) + `limits.ts` 1줄 |
+
+걸린 시간은 같은 작업 흐름 안에서 이어 만들어 따로 재지 못했다 [미검증]. 다음 테스트부터 시작·끝 시각을 이 표에 적는다.

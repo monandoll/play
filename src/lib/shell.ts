@@ -55,6 +55,7 @@ export function boot(stage: HTMLElement): void {
     const attempt = Number(store.get(`mnd_n_${b.id}`) || '0') + 1;
     store.set(`mnd_n_${b.id}`, String(attempt));
     ev('start', { input });
+    stage.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
     const done: { slug: string; title: string; r: GameResult }[] = [];
     const t0 = performance.now();
 

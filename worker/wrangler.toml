@@ -1,0 +1,13 @@
+# 순위 API. 아직 배포하지 않았다. 절차: docs/leaderboard-server.md
+name = "monandol-play-rank"
+main = "index.ts"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOW_ORIGIN = "https://monandoll.github.io"
+# SALT는 비밀값: npx wrangler secret put SALT
+
+[[d1_databases]]
+binding = "DB"
+database_name = "monandol-play"
+database_id = "00000000-0000-0000-0000-000000000000" # 만들고 나서 채운다
