@@ -37,4 +37,21 @@ describe('challenge', () => {
     expect(parseChallenge(new URLSearchParams('s=1&r=room_1'), 1000)).toEqual({ seed: 1 });
     expect(parseChallenge(new URLSearchParams('s=1&r=room1'), 1000)).toEqual({ seed: 1, room: 'room1' });
   });
+  it('테스트 이름을 주면 서명을 넣고, 서명이 맞아야 기록을 믿는다', () => {
+    const q = buildChallengeQuery({ seed: 77, score: 640, nick: '돌멩이', input: 'mouse' }, 'sapl');
+    expect(q).toContain('g=');
+    expect(parseChallenge(new URLSearchParams(q), 1000, 'sapl')).toEqual({ seed: 77, score: 640, nick: '돌멩이', input: 'mouse' });
+  });
+  it('점수를 고친 링크는 기록을 버리고 표시를 남긴다', () => {
+    const q = buildChallengeQuery({ seed: 77, score: 640, nick: '돌멩이', input: 'mouse' }, 'sapl').replace('p=640', 'p=999');
+    expect(parseChallenge(new URLSearchParams(q), 1000, 'sapl')).toEqual({ seed: 77, input: 'mouse', tampered: true });
+  });
+  it('닉네임을 고치거나 다른 게임 주소에 붙여도 무효', () => {
+    const q = buildChallengeQuery({ seed: 77, score: 640, nick: '돌멩이', input: 'mouse' }, 'sapl');
+    expect(parseChallenge(new URLSearchParams(q.replace(encodeURIComponent('돌멩이'), 'x')), 1000, 'sapl')?.tampered).toBe(true);
+    expect(parseChallenge(new URLSearchParams(q), 1000, 'flick')?.tampered).toBe(true);
+  });
+  it('서명이 없는 옛 링크도 기록은 믿지 않는다', () => {
+    expect(parseChallenge(new URLSearchParams('s=5&p=700'), 1000, 'sapl')).toEqual({ seed: 5, tampered: true });
+  });
 });

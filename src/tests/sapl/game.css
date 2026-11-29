@@ -2,7 +2,7 @@
 .sapl-status{margin:0;font-weight:700;text-align:center;min-height:1.7em}
 .sapl-ring{position:relative;width:min(100%,330px);aspect-ratio:1}
 .sapl-me{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border:2px solid var(--cyan);color:var(--cyan);display:grid;place-items:center;font-weight:700}
-.sapl-me::before{content:"FRONT";position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--dim);font-weight:400}
+.sapl-me::before{content:"▲ 앞";position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:400;color:var(--dim);white-space:nowrap;line-height:1}
 .sapl-dir{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:0;border:2px solid var(--fg);background:var(--screen);color:var(--fg);font-size:22px;cursor:pointer;touch-action:manipulation}
 .sapl-dir:not(:disabled):hover{background:var(--hl);border-color:var(--hl);color:#111}
 .sapl-dir:disabled{color:var(--line);border-color:var(--line);cursor:default}
