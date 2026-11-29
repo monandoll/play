@@ -14,7 +14,9 @@ const game: GameModule = {
     const results: RoundScore[] = [];
     const leave = watchLeave();
     const timers: number[] = [];
-    let dead = false, idx = -1, t0 = 0, open = false, started = 0;
+    let dead = false, idx = -1, t0 = 0, open = false, started = 0, audioFailed = false;
+    /** 소리를 못 내는 기기에서도 화면이 멈추지 않게 한다. 대신 그 판은 기록하지 않는다. */
+    const sound = (az: number, steps?: number) => { try { playSteps(getAudio(), az, steps); } catch (e) { audioFailed = true; console.error('audio', e); } };
 
     const wrap = el('div', 'sapl');
     const status = el('p', 'sapl-status', '헤드폰이나 이어폰을 끼고, 좌우가 맞는지 먼저 확인하세요.');
@@ -37,11 +39,10 @@ const game: GameModule = {
     stage.append(wrap);
 
     check.addEventListener('click', () => {
-      const a = getAudio();
       status.textContent = '왼쪽 → 오른쪽 순서로 들리면 정상이에요. 반대면 이어폰을 바꿔 끼세요.';
-      playSteps(a, -90, 2); timers.push(window.setTimeout(() => playSteps(a, 90, 2), 900));
+      sound(-90, 2); timers.push(window.setTimeout(() => sound(90, 2), 900));
     });
-    go.addEventListener('click', () => { getAudio(); pre.remove(); started = performance.now(); next(); });
+    go.addEventListener('click', () => { try { getAudio(); } catch { audioFailed = true; } pre.remove(); started = performance.now(); next(); });
 
     const onKey = (e: KeyboardEvent) => { const d = KEYS[e.code]; if (d !== undefined && open) { e.preventDefault(); answer(d); } };
     document.addEventListener('keydown', onKey);
@@ -54,7 +55,7 @@ const game: GameModule = {
       status.textContent = `${idx + 1} / ${ROUNDS} · 잘 들으세요`;
       timers.push(window.setTimeout(() => {
         if (dead) return;
-        playSteps(getAudio(), rounds[idx] * 45);
+        sound(rounds[idx] * 45);
         t0 = performance.now() + 40; open = true;
         btns.forEach((b) => (b.disabled = false));
         status.textContent = `${idx + 1} / ${ROUNDS} · 어느 쪽에서 났나요?`;
@@ -76,6 +77,7 @@ const game: GameModule = {
 
     function finish() {
       const s = summarize(results, leave.left());
+      if (audioFailed) { s.valid = false; s.invalidReason = '이 기기에서는 소리를 낼 수 없어서 잴 수 없었어요. 다른 브라우저나 기기로 해 보세요.'; }
       ctx.onDone({
         score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '정답', value: `${s.hits} / ${ROUNDS}` }, { label: '한 칸 옆', value: `${s.nears}번` }, { label: '앞뒤 착각', value: `${s.frontBack}번` }, { label: '응답 중앙값', value: `${(s.medianMs / 1000).toFixed(2)}초` }],

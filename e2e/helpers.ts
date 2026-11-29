@@ -4,6 +4,8 @@ import { makeRounds as saplRounds } from '../src/tests/sapl/score';
 export const SEED = 4242;
 
 export async function start(page: Page) {
+  page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+  page.on('console', (m) => { if (m.type() === 'error') console.log('[console]', m.text()); });
   const btn = page.locator('[data-start]');
   await expect(btn).toBeEnabled();
   await btn.click();
