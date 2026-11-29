@@ -14,7 +14,7 @@ const game: GameModule = {
     const results: RoundScore[] = [];
     const leave = watchLeave();
     const timers: number[] = [];
-    let dead = false, idx = -1, t0 = 0, open = false, started = 0, audioFailed = false;
+    let dead = false, idx = -1, t0 = 0, open = false, started = 0, audioFailed = false, limit = 0;
     /** 소리를 못 내는 기기에서도 화면이 멈추지 않게 한다. 대신 그 판은 기록하지 않는다. */
     const sound = (az: number, steps?: number) => { try { playSteps(getAudio(), az, steps); } catch (e) { audioFailed = true; console.error('audio', e); } };
 
@@ -59,13 +59,13 @@ const game: GameModule = {
         t0 = performance.now() + 40; open = true;
         btns.forEach((b) => (b.disabled = false));
         status.textContent = `${idx + 1} / ${ROUNDS} · 어느 쪽에서 났나요?`;
-        timers.push(window.setTimeout(() => { if (open) answer(null); }, TIMEOUT_MS));
+        limit = window.setTimeout(() => { if (open) answer(null); }, TIMEOUT_MS); // 문제마다 새로 건다
       }, 650));
     }
 
     function answer(dir: number | null) {
       if (!open || dead) return;
-      open = false;
+      open = false; clearTimeout(limit);
       const r = scoreRound(rounds[idx], dir, performance.now() - t0);
       results.push(r);
       btns.forEach((b) => (b.disabled = true));
@@ -84,7 +84,7 @@ const game: GameModule = {
       });
     }
 
-    return { destroy() { dead = true; open = false; timers.forEach(clearTimeout); document.removeEventListener('keydown', onKey); leave.stop(); wrap.remove(); } };
+    return { destroy() { dead = true; open = false; timers.forEach(clearTimeout); clearTimeout(limit); document.removeEventListener('keydown', onKey); leave.stop(); wrap.remove(); } };
   },
 };
 export default game;
