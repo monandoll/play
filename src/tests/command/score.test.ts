@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { makeCommands, scoreCommand, summarize, TOKENS, COMMANDS, MAX_SCORE } from './score';
+import { makeCommands, scoreCommand, summarize, TOKENS, COMMANDS, HIDE_FROM, STRIKES, MAX_SCORE } from './score';
 
 describe('커맨드 입력 점수', () => {
-  it('커맨드 12개, 길이는 3에서 7로 늘어난다', () => {
+  it('커맨드 12개, 길이는 4에서 9로 늘어난다', () => {
     const c = makeCommands(3);
     expect(c).toHaveLength(COMMANDS);
-    expect(c[0].seq).toHaveLength(3); expect(c[COMMANDS - 1].seq).toHaveLength(7);
+    expect(c[0].seq).toHaveLength(4); expect(c[COMMANDS - 1].seq).toHaveLength(9);
     for (let i = 1; i < c.length; i++) expect(c[i].seq.length).toBeGreaterThanOrEqual(c[i - 1].seq.length);
     c.forEach((x) => x.seq.forEach((t) => expect(TOKENS).toContain(t)));
   });
@@ -18,9 +18,9 @@ describe('커맨드 입력 점수', () => {
   });
   it('제한 시간은 길이에 비례하고 뒤로 갈수록 빡빡해진다', () => {
     const c = makeCommands(5);
-    expect(c[0].limitMs).toBe(Math.round(600 + 420 * 3));
-    expect(c[11].limitMs).toBeLessThan(600 + 420 * 7);
-    expect(c[11].limitMs).toBeGreaterThan(2000);
+    expect(c[0].limitMs).toBe(Math.round(300 + 260 * 4));
+    expect(c[11].limitMs).toBeLessThan(2000); // 9개를 2초 안에
+    expect(c[11].limitMs).toBeGreaterThan(1500);
   });
   it('같은 시드는 같은 커맨드', () => expect(makeCommands(2)).toEqual(makeCommands(2)));
   it('성공하면 70% + 남은 시간 30%', () => {
@@ -34,5 +34,6 @@ describe('커맨드 입력 점수', () => {
     expect(summarize({ points: Array(12).fill(MAX_SCORE / COMMANDS), left: false })).toMatchObject({ score: 1000, valid: true, success: 12 });
     expect(summarize({ points: [0, 0, 50], left: false })).toMatchObject({ score: 50, success: 1 });
   });
+  it('5번째부터는 가려지고, 3번 실패하면 끝난다', () => { expect(HIDE_FROM).toBe(4); expect(STRIKES).toBe(3); });
   it('탭 이탈은 무효', () => expect(summarize({ points: [10], left: true }).valid).toBe(false));
 });
