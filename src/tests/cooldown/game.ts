@@ -1,6 +1,6 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el } from '../../lib/game-util';
-import { makeSkills, idealCasts, castValue, summarize, DURATION_MS, VISIBLE_MS, EARLY_LOCK_MS } from './score';
+import { makeSkills, idealCasts, castValue, summarize, DURATION_MS, VISIBLE_MS, EARLY_LOCK_MS, EARLY_PENALTY } from './score';
 import { sfx } from '../../lib/sfx';
 import './game.css';
 
@@ -34,7 +34,7 @@ const game: GameModule = {
     function press(i: number, stamp: number) {
       if (dead || !t0) return;
       const t = stamp - t0, { b, fb } = btns[i];
-      if (t < readyAt[i]) { sfx('bad'); early++; readyAt[i] += EARLY_LOCK_MS; fb.textContent = '헛손질 -15'; b.dataset.fb = 'bad'; }
+      if (t < readyAt[i]) { sfx('bad'); early++; readyAt[i] += EARLY_LOCK_MS; fb.textContent = `헛손질 -${EARLY_PENALTY}`; b.dataset.fb = 'bad'; }
       else {
         const delay = t - readyAt[i], v = castValue(delay);
         sfx(v === 1 ? 'ok' : 'click'); values.push(v); readyAt[i] = t + cds[i]; lastCast[i] = t;

@@ -1,6 +1,6 @@
 .tm-pad{position:absolute;inset:0;border:0;background:transparent;color:var(--fg);font-family:var(--px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;cursor:pointer;touch-action:manipulation;padding:24px}
 .tm-status{font-weight:700;font-size:clamp(22px,6vw,32px);line-height:1.3;min-height:1.3em}
 .tm-bar{position:relative;width:min(100%,520px);height:28px;border:2px solid var(--fg);display:block;margin:14px 0}
-.tm-zone{position:absolute;top:-4px;bottom:-4px;width:14px;margin-left:-7px;background:var(--yellow);border:2px solid var(--fg)}
+.tm-zone{position:absolute;top:-4px;bottom:-4px;width:14px;margin-left:-7px;background:var(--hl);border:2px solid var(--fg)}
 .tm-needle{position:absolute;top:-12px;bottom:-12px;width:4px;margin-left:-2px;background:var(--red)}
 .tm-hint{font-size:13px;color:var(--dim);text-align:center}

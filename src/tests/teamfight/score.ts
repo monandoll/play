@@ -3,8 +3,8 @@ import { createRng } from '../../lib/rng';
 export const MAX_SCORE = 1000;
 export const ROUNDS = 30;
 export const STRIKES = 3;
-export const TIMEOUT_MS = 4000;
-const FAST_MS = 700, SLOW_MS = 2500;
+export const TIMEOUT_MS = 2500;
+const FAST_MS = 500, SLOW_MS = 1800;
 
 export interface Dot { x: number; y: number; ally: boolean; }
 export interface Round { ally: number; enemy: number; showMs: number; dots: Dot[]; }
@@ -15,8 +15,8 @@ export function makeRounds(seed: number): Round[] {
   const fight = Array.from({ length: ROUNDS }, (_, i) => i < ROUNDS / 2);
   for (let i = fight.length - 1; i > 0; i--) { const j = r.int(0, i); [fight[i], fight[j]] = [fight[j], fight[i]]; }
   return fight.map((allyWins, k) => {
-    const diff = k < 10 ? 3 : k < 20 ? 2 : 1;
-    let total = 6 + Math.round((k * 14) / (ROUNDS - 1));
+    const diff = k < 8 ? 2 : 1;
+    let total = 8 + Math.round((k * 18) / (ROUNDS - 1));
     if ((total - diff) % 2) total++;
     const big = (total + diff) / 2, small = (total - diff) / 2;
     const ally = allyWins ? big : small, enemy = allyWins ? small : big;
@@ -25,7 +25,7 @@ export function makeRounds(seed: number): Round[] {
       const d = { x: 0.06 + r.next() * 0.88, y: 0.08 + r.next() * 0.84, ally: dots.length < ally };
       if (dots.every((o) => Math.hypot(d.x - o.x, d.y - o.y) >= 0.07)) dots.push(d);
     }
-    return { ally, enemy, showMs: 1500 - Math.round((k * 1000) / (ROUNDS - 1)), dots };
+    return { ally, enemy, showMs: 1000 - Math.round((k * 700) / (ROUNDS - 1)), dots };
   });
 }
 

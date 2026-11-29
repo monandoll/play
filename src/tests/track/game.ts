@@ -9,7 +9,7 @@ const game: GameModule = {
   mount(stage, ctx) {
     const path = makePath(ctx.seed);
     const leave = watchLeave();
-    const radius = ctx.input === 'touch' ? 44 : 34;
+    const radius = ctx.input === 'touch' ? 30 : 22;
     let dead = false, raf = 0, px = -9999, py = -9999, down = ctx.input !== 'touch';
     let onMs = 0, totalMs = 0, last = 0, t0 = 0;
     const started = performance.now();

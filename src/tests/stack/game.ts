@@ -5,7 +5,7 @@ import { makeFloors, blockX, drop, summarize, FLOORS, SPAN, BASE_W, MIN_W } from
 import '../dodge/game.css';
 
 const W = SPAN, H = 450, BH = 15, BASE_Y = H - 24;
-const COLORS = ['#e6a700', '#1560d4', '#5a5f6d'];
+const COLORS = ['#2447f0', '#8094ff', '#5a5f6d'];
 
 const game: GameModule = {
   mount(stage, ctx) {

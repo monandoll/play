@@ -3,5 +3,5 @@
 .rx-sub{color:var(--dim);font-size:14px;min-height:1.6em;text-align:center}
 .rx-pad[data-state=wait]{background:#d6dae2}
 .rx-pad[data-state=go]{background:#9be22d;color:#10200a}
-.rx-pad[data-state=fake]{background:#2f6fe4;color:#fff}
+.rx-pad[data-state=fake]{background:#2ccf9a;color:#06281c}
 .rx-pad[data-state=go] .rx-sub,.rx-pad[data-state=fake] .rx-sub{color:inherit}

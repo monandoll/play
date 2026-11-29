@@ -46,7 +46,7 @@ const game: GameModule = {
       const len = Math.hypot(mx, my); if (len) { px = Math.max(PLAYER_R, Math.min(W - PLAYER_R, px + (mx / len) * SPEED * dt / 1000)); py = Math.max(PLAYER_R, Math.min(H - PLAYER_R, py + (my / len) * SPEED * dt / 1000)); }
       g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
       const ti = targets.findIndex((tg, k) => !killed.has(k) && t >= tg.t && t < tg.t + tg.lifeMs);
-      if (ti >= 0) { const tg = targets[ti], left = 1 - (t - tg.t) / tg.lifeMs; g.strokeStyle = '#e6a700'; g.lineWidth = 3; g.strokeRect(tg.x - TARGET_R, tg.y - TARGET_R, TARGET_R * 2, TARGET_R * 2); g.fillStyle = '#e6a700'; g.fillRect(tg.x - TARGET_R, tg.y + TARGET_R + 4, TARGET_R * 2 * left, 3); g.fillRect(tg.x - 3, tg.y - 3, 6, 6); }
+      if (ti >= 0) { const tg = targets[ti], left = 1 - (t - tg.t) / tg.lifeMs; g.strokeStyle = '#2447f0'; g.lineWidth = 3; g.strokeRect(tg.x - TARGET_R, tg.y - TARGET_R, TARGET_R * 2, TARGET_R * 2); g.fillStyle = '#2447f0'; g.fillRect(tg.x - TARGET_R, tg.y + TARGET_R + 4, TARGET_R * 2 * left, 3); g.fillRect(tg.x - 3, tg.y - 3, 6, 6); }
       g.fillStyle = '#d92d20';
       while (first < bullets.length && t - bullets[first].t > 9000) first++;
       for (let i = first; i < bullets.length && bullets[i].t <= t; i++) {
@@ -56,7 +56,7 @@ const game: GameModule = {
         g.fillRect(Math.round(p.x - b.r), Math.round(p.y - b.r), Math.round(b.r * 2), Math.round(b.r * 2));
         if (t > safeUntil && hits(b, t, px, py, PLAYER_R)) { gone.add(i); lives--; safeUntil = t + INVULN_MS; sfx('bad'); wrap.classList.remove('is-hit'); void wrap.offsetWidth; wrap.classList.add('is-hit'); }
       }
-      if (t > safeUntil || Math.floor(t / 90) % 2) { g.fillStyle = '#1560d4'; g.fillRect(Math.round(px - PLAYER_R), Math.round(py - PLAYER_R), PLAYER_R * 2, PLAYER_R * 2); g.fillStyle = SCREEN; g.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6); }
+      if (t > safeUntil || Math.floor(t / 90) % 2) { g.fillStyle = '#16181f'; g.fillRect(Math.round(px - PLAYER_R), Math.round(py - PLAYER_R), PLAYER_R * 2, PLAYER_R * 2); g.fillStyle = SCREEN; g.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6); }
       const cx = Math.round(ax), cy = Math.round(ay); g.fillStyle = t < flash ? '#0d8a4a' : '#16181f'; g.fillRect(cx - 11, cy - 1, 8, 2); g.fillRect(cx + 3, cy - 1, 8, 2); g.fillRect(cx - 1, cy - 11, 2, 8); g.fillRect(cx - 1, cy + 3, 2, 8);
       if (stick) { g.strokeStyle = '#c7ccd6'; g.lineWidth = 2; g.strokeRect(stick.sx - 30, stick.sy - 30, 60, 60); }
       hud.innerHTML = `<span class="ag-life">${'♥'.repeat(Math.max(0, lives))}${'♡'.repeat(LIVES - Math.max(0, lives))}</span><span>KILL ${String(kills).padStart(2, '0')} / ${TARGETS} · MISS ${misses} · ${Math.ceil(Math.max(0, DURATION_MS - t) / 1000)}초</span>`;

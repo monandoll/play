@@ -17,11 +17,11 @@ describe('칼타이밍 점수', () => {
     expect(ROUNDS).toBe(8);
     expect(pointsForError(0)).toBe(125); expect(pointsForError(0.01)).toBe(125);
     expect(pointsForError(0.12)).toBe(0); expect(pointsForError(0.6)).toBe(0);
-    expect(pointsForError(0.065)).toBe(63);
+    expect(pointsForError(0.065)).toBe(62); // 125 × 0.055/0.11 = 62.49…
   });
   it('합산과 평균 오차', () => {
     const s = summarize({ errors: [0, 0.01, 0.065, 0.12, null], voids: 0, left: false });
-    expect(s.score).toBe(313); expect(s.valid).toBe(true); expect(s.perfect).toBe(2); expect(s.avgErrorPct).toBe(5);
+    expect(s.score).toBe(312); expect(s.valid).toBe(true); expect(s.perfect).toBe(2); expect(s.avgErrorPct).toBe(5);
   });
   it('무효 조건', () => {
     expect(summarize({ errors: [0, 0], voids: 3, left: false }).valid).toBe(false);

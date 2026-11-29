@@ -37,11 +37,11 @@ const game: GameModule = {
       g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
       if (idx < SPRAYS || now < pauseUntil) {
         g.strokeStyle = '#16181f'; g.lineWidth = 2; g.strokeRect(Math.round(tg.x) - TARGET_R, tg.y - TARGET_R, TARGET_R * 2, TARGET_R * 2);
-        g.fillStyle = '#e6a700'; g.fillRect(Math.round(tg.x) - 3, tg.y - 3, 6, 6);
+        g.fillStyle = '#2447f0'; g.fillRect(Math.round(tg.x) - 3, tg.y - 3, 6, 6);
       }
       for (const m of marks) { g.fillStyle = m.ok ? '#0d8a4a' : '#d92d20'; g.fillRect(Math.round(m.x - 2), Math.round(m.y - 2), 4, 4); }
       const k = firing ? sp.kick[Math.min(n, SHOTS - 1)] : { x: 0, y: 0 }, cx = Math.round(px + k.x), cy = Math.round(py + k.y);
-      g.fillStyle = '#1560d4'; g.fillRect(cx - 10, cy - 1, 7, 2); g.fillRect(cx + 3, cy - 1, 7, 2); g.fillRect(cx - 1, cy - 10, 2, 7); g.fillRect(cx - 1, cy + 3, 2, 7);
+      g.fillStyle = '#16181f'; g.fillRect(cx - 10, cy - 1, 7, 2); g.fillRect(cx + 3, cy - 1, 7, 2); g.fillRect(cx - 1, cy - 10, 2, 7); g.fillRect(cx - 1, cy + 3, 2, 7);
       hud.innerHTML = `<span>SPRAY ${Math.min(idx + 1, SPRAYS)} / ${SPRAYS}${firing ? ` · ${SHOTS - n}발 남음` : ''}</span><span>HIT ${String(hits).padStart(3, '0')} / ${SPRAYS * SHOTS}</span>`;
       if (idx >= SPRAYS && now >= pauseUntil) return finish();
       raf = requestAnimationFrame(tick);

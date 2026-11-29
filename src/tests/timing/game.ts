@@ -1,6 +1,6 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el } from '../../lib/game-util';
-import { makeRounds, markerAt, pointsForError, summarize, MIN_MS, TIMEOUT_MS } from './score';
+import { makeRounds, markerAt, pointsForError, summarize, MIN_MS, TIMEOUT_MS, ROUNDS, TOP } from './score';
 import { sfx } from '../../lib/sfx';
 import './game.css';
 
@@ -45,8 +45,8 @@ const game: GameModule = {
         else {
           const pos = markerAt(rounds[idx], t), err = Math.abs(pos - rounds[idx].center);
           needle.style.left = `${pos * 100}%`; errors.push(err);
-          const pts = pointsForError(err); sfx(pts >= 100 ? 'ok' : 'bad');
-          status.textContent = pts === 200 ? '칼타이밍! +200' : `오차 ${Math.round(err * 100)}% · +${pts}`;
+          const pts = pointsForError(err); sfx(pts >= TOP / 2 ? 'ok' : 'bad');
+          status.textContent = pts === TOP ? `칼타이밍! +${TOP}` : `오차 ${(err * 100).toFixed(1)}% · +${pts}`;
         }
       }
       later(900, next);
@@ -58,7 +58,7 @@ const game: GameModule = {
     function finish() {
       const s = summarize({ errors, voids, left: leave.left() });
       ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
-        stats: [{ label: '칼타이밍', value: `${s.perfect} / 5` }, { label: '평균 오차', value: `${s.avgErrorPct}%` }] });
+        stats: [{ label: '칼타이밍', value: `${s.perfect} / ${ROUNDS}` }, { label: '평균 오차', value: `${s.avgErrorPct}%` }] });
     }
 
     next();

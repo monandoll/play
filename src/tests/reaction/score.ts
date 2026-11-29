@@ -2,11 +2,11 @@ import { createRng } from '../../lib/rng';
 import { median } from '../../lib/stats';
 
 export const MAX_SCORE = 1000;
-export const SIGNALS = 7;
-export const FAKES = 2;
+export const SIGNALS = 9;
+export const FAKES = 3;
 export const MIN_MS = 100;
-export const MISTAKE_PENALTY = 80;
-const BEST_MS = 150, WORST_MS = 500;
+export const MISTAKE_PENALTY = 120;
+const BEST_MS = 130, WORST_MS = 380;
 
 export interface Signal { waitMs: number; fake: boolean; }
 

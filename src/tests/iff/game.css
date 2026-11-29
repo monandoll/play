@@ -5,9 +5,9 @@
 .if-legend{position:absolute;bottom:10px;left:14px;margin:0;font:400 12px var(--px);color:var(--dim);display:flex;align-items:center;gap:6px;pointer-events:none}
 .if-key{display:inline-block;width:12px;height:12px}
 .if-key.is-enemy{background:var(--red);transform:rotate(45deg);margin-right:2px}
-.if-key.is-friend{border:3px solid var(--cyan);border-radius:50%;margin-left:10px}
-.if-target{position:absolute;width:56px;height:56px;padding:0;cursor:crosshair;touch-action:none}
-.if-target.is-touch{width:66px;height:66px}
+.if-key.is-friend{background:var(--red);margin-left:10px}
+.if-target{position:absolute;width:44px;height:44px;padding:0;cursor:crosshair;touch-action:none}
+.if-target.is-touch{width:56px;height:56px}
 .if-target.is-enemy{background:var(--red);border:0;border-radius:0;transform:translate(-50%,-50%) rotate(45deg)}
-.if-target.is-friend{background:var(--screen);border:6px solid var(--cyan);transform:translate(-50%,-50%);border-radius:50%}
+.if-target.is-friend{background:var(--red);border:0;border-radius:0;transform:translate(-50%,-50%)}
 .if-target[hidden]{display:none}

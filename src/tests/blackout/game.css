@@ -9,9 +9,9 @@
 .bo-me{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border:2px solid var(--cyan);color:var(--cyan);display:grid;place-items:center;font-weight:700}
 .bo-me::before{content:"FRONT";position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--dim);font-weight:400}
 .bo-dir{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:0;border:2px solid var(--fg);background:var(--screen);color:var(--fg);font-size:22px;cursor:pointer;touch-action:manipulation}
-.bo-dir:not(:disabled):hover{background:var(--yellow);border-color:var(--gold);color:#111}
+.bo-dir:not(:disabled):hover{background:var(--hl);border-color:var(--hl);color:#111}
 .bo-dir:disabled{color:var(--line);border-color:var(--line);cursor:default}
 .bo-dir.is-target{background:var(--red);border-color:var(--red);color:#fff}
 .bo-dir.is-friend{background:var(--cyan);border-color:var(--cyan);color:#fff}
-.bo-dir.is-wrong{border-color:var(--gold);color:var(--gold)}
+.bo-dir.is-wrong{border-color:var(--hl);color:var(--hl)}
 .bo-pre{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}

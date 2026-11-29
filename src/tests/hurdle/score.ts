@@ -5,7 +5,7 @@ export const DURATION_MS = 60000;
 export const JUMP_MS = 520;
 export const JUMP_H = 120;
 export const HURDLE_H = 44;
-export const LIVES = 3;
+export const LIVES = 2;
 
 /** 허들이 플레이어 자리에 도착하는 시각(ms) */
 export interface Hurdle { t: number; }
@@ -16,16 +16,16 @@ export function makeCourse(seed: number): Hurdle[] {
   let t = 1800;
   while (t < DURATION_MS - 700) {
     out.push({ t: Math.round(t) });
-    const base = 1500 - 650 * (t / DURATION_MS);
+    const base = 1250 - 560 * (t / DURATION_MS);
     t += Math.max(JUMP_MS + 240, base * (0.8 + r.next() * 0.4));
   }
   return out;
 }
 
-/** 달린 거리. 속도는 초당 340에서 시작해 1초마다 6씩 빨라진다. */
+/** 달린 거리. 속도는 초당 400에서 시작해 1초마다 8씩 빨라진다. */
 export function distanceAt(tMs: number): number {
   const s = tMs / 1000;
-  return 340 * s + 3 * s * s;
+  return 400 * s + 4 * s * s;
 }
 
 /** 점프를 시작한 뒤 지난 시간에 따른 높이(포물선) */

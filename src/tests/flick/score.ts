@@ -5,8 +5,10 @@ export const MAX_SCORE = 1000;
 export const TARGETS = 20;
 export const MIN_MS = 80;
 export const TIME_CAP_MS = 30000;
-export const MISS_PENALTY = 10;
-const FAST_MS = 350, SLOW_MS = 1200, TOP = 50, FLOOR = 10;
+export const MISS_PENALTY = 20;
+/** 표적이 떠 있는 시간. 지나면 사라지고 0점. */
+export const LIFE_MS = 850;
+const FAST_MS = 260, SLOW_MS = 750, TOP = 50, FLOOR = 10;
 
 export interface Point { x: number; y: number; }
 

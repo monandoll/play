@@ -1,6 +1,6 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el } from '../../lib/game-util';
-import { makeRounds, countCorrect, summarize, CELLS, SHOW_MS } from './score';
+import { makeRounds, countCorrect, summarize, CELLS, SHOW_MS, COUNTS } from './score';
 import { sfx } from '../../lib/sfx';
 import './game.css';
 
@@ -53,7 +53,7 @@ const game: GameModule = {
     function finish() {
       const s = summarize({ correct, left: leave.left() });
       ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
-        stats: [{ label: '맞힌 칸', value: `${s.got} / ${s.total}` }, { label: '다 맞힌 판', value: `${s.perfectRounds} / 4` }] });
+        stats: [{ label: '맞힌 칸', value: `${s.got} / ${s.total}` }, { label: '다 맞힌 판', value: `${s.perfectRounds} / ${COUNTS.length}` }] });
     }
 
     next();

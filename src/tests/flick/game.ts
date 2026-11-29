@@ -1,6 +1,6 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el, onNextFrame } from '../../lib/game-util';
-import { makeTargets, summarize, MIN_MS, TARGETS, TIME_CAP_MS } from './score';
+import { makeTargets, summarize, MIN_MS, TARGETS, TIME_CAP_MS, LIFE_MS } from './score';
 import { sfx } from '../../lib/sfx';
 import './game.css';
 
@@ -9,7 +9,7 @@ const game: GameModule = {
     const targets = makeTargets(ctx.seed);
     const leave = watchLeave();
     const hitTimes: number[] = [];
-    let misses = 0, voids = 0, idx = -1, t0 = 0, dead = false, live = false, raf = 0;
+    let misses = 0, voids = 0, idx = -1, t0 = 0, dead = false, live = false, raf = 0, life = 0;
     const started = performance.now();
 
     const field = el('div', 'fk-field'); field.dataset.field = '';
@@ -26,13 +26,14 @@ const game: GameModule = {
       live = false; dot.hidden = true;
       raf = onNextFrame(() => {
         dot.style.left = `${targets[idx].x * 100}%`; dot.style.top = `${targets[idx].y * 100}%`; dot.hidden = false;
-        raf = onNextFrame((t) => { t0 = t; live = true; });
+        raf = onNextFrame((t) => { t0 = t; live = true; clearTimeout(life); life = window.setTimeout(() => { if (!dead && live) { sfx('bad'); next(); } }, LIFE_MS); });
       });
     }
     const stampOf = (e: PointerEvent) => (e.timeStamp > 0 ? e.timeStamp : performance.now());
     const onDot = (e: PointerEvent) => {
       e.preventDefault(); e.stopPropagation();
       if (dead || !live) return;
+      clearTimeout(life);
       const ms = stampOf(e) - t0;
       sfx('ok'); if (ms < MIN_MS) voids++; else hitTimes.push(ms);
       next();
@@ -51,7 +52,7 @@ const game: GameModule = {
     }
 
     next();
-    return { destroy() { dead = true; clearTimeout(cap); cancelAnimationFrame(raf); leave.stop(); field.remove(); } };
+    return { destroy() { dead = true; clearTimeout(cap); clearTimeout(life); cancelAnimationFrame(raf); leave.stop(); field.remove(); } };
   },
 };
 export default game;

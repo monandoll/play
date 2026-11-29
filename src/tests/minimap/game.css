@@ -6,6 +6,6 @@
 .mm-cell:disabled{cursor:default}
 .mm-grid[data-phase=pick] .mm-cell:hover{background:#e4e7ee}
 .mm-cell.is-dot::after{content:"";position:absolute;inset:28%;background:var(--fg)}
-.mm-cell.is-pick{background:var(--yellow)}
+.mm-cell.is-pick{background:var(--hl-soft)}
 .mm-cell.is-right{background:#c2ead3}
 .mm-cell.is-wrong{background:#f6c9c4}

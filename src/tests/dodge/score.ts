@@ -19,9 +19,9 @@ export function makeBullets(seed: number): Bullet[] {
     const x = edge === 0 ? -m : edge === 1 ? W + m : r.next() * W;
     const y = edge === 2 ? -m : edge === 3 ? H + m : r.next() * H;
     const tx = W * (0.15 + r.next() * 0.7), ty = H * (0.15 + r.next() * 0.7);
-    const speed = 150 + 240 * k + r.next() * 40, d = Math.hypot(tx - x, ty - y);
+    const speed = 190 + 290 * k + r.next() * 40, d = Math.hypot(tx - x, ty - y);
     out.push({ t: Math.round(t), x, y, vx: ((tx - x) / d) * speed, vy: ((ty - y) / d) * speed, r: 7 + r.next() * 4 });
-    t += (900 - 600 * k) * (0.7 + r.next() * 0.6);
+    t += (620 - 440 * k) * (0.7 + r.next() * 0.6);
   }
   return out;
 }

@@ -8,7 +8,7 @@ import './game.css';
 const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 const NAMES = ['앞', '앞 오른쪽', '오른쪽', '뒤 오른쪽', '뒤', '뒤 왼쪽', '왼쪽', '앞 왼쪽'];
 const KEYS: Record<string, number> = { Numpad8: 0, Numpad9: 1, Numpad6: 2, Numpad3: 3, Numpad2: 4, Numpad1: 5, Numpad4: 6, Numpad7: 7, KeyW: 0, KeyE: 1, KeyD: 2, KeyC: 3, KeyX: 4, KeyZ: 5, KeyA: 6, KeyQ: 7 };
-const FRIEND_PITCH = 2.1;
+const FRIEND_PITCH = 1.6; // 적과 꽤 비슷하다. 높낮이를 귀 기울여 들어야 한다
 
 const game: GameModule = {
   mount(stage, ctx) {
@@ -65,7 +65,7 @@ const game: GameModule = {
       btns.forEach((b) => (b.disabled = true));
       btns[w.dir].classList.add(w.friendly ? 'is-friend' : 'is-target');
       if (dir !== null && dir !== w.dir) btns[dir].classList.add('is-wrong');
-      status.textContent = { block: '막았다 +25', graze: '스쳤다 +10', hit: '맞았다! 목숨 -1', pass: '아군 통과 +25', teamkill: '아군을 쳤다! 목숨 -1', void: '너무 빨라서 무효' }[r.kind];
+      status.textContent = { block: '막았다 +25', graze: '스쳤다 +5', hit: '맞았다! 목숨 -1', pass: '아군 통과 +25', teamkill: '아군을 쳤다! 목숨 -1', void: '너무 빨라서 무효' }[r.kind];
       if (r.lifeLost) { wrap.classList.remove('is-hit'); void wrap.offsetWidth; wrap.classList.add('is-hit'); }
       paint();
       timer = window.setTimeout(next, 480);

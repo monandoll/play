@@ -14,7 +14,7 @@ const game: GameModule = {
 
     const field = el('div', 'if-field'); field.dataset.field = '';
     const hud = el('p', 'if-hud'); hud.setAttribute('role', 'status');
-    const legend = el('p', 'if-legend'); legend.innerHTML = '<span class="if-key is-enemy"></span>적은 누르기 <span class="if-key is-friend"></span>아군은 참기';
+    const legend = el('p', 'if-legend'); legend.innerHTML = '<span class="if-key is-enemy"></span>마름모 = 적, 누르기 <span class="if-key is-friend"></span>네모 = 아군, 참기';
     const tg = el('button', 'if-target'); tg.type = 'button'; tg.hidden = true; tg.dataset.target = '';
     if (ctx.input === 'touch') tg.classList.add('is-touch');
     field.append(hud, legend, tg); stage.append(field);

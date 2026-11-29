@@ -10,7 +10,7 @@ export interface Point { x: number; y: number; }
 /** 느린 흔들림 + 빠른 흔들림을 섞은 경로. 방향이 자주 바뀌지만 순간이동은 없다. */
 export function makePath(seed: number): Path {
   const r = createRng(seed);
-  const slow = () => 0.0009 + r.next() * 0.0007, fast = () => 0.002 + r.next() * 0.0006, phase = () => r.next() * Math.PI * 2;
+  const slow = () => 0.0013 + r.next() * 0.001, fast = () => 0.0029 + r.next() * 0.0008, phase = () => r.next() * Math.PI * 2;
   return { wx1: slow(), wx2: fast(), px1: phase(), px2: phase(), wy1: slow(), wy2: fast(), py1: phase(), py2: phase() };
 }
 

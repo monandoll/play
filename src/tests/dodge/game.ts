@@ -4,7 +4,7 @@ import { sfx } from '../../lib/sfx';
 import { makeBullets, bulletAt, hits, summarize, DURATION_MS, W, H, LIVES, PLAYER_R } from './score';
 import './game.css';
 
-const SPEED = 380, INVULN_MS = 1200;
+const SPEED = 380, INVULN_MS = 800;
 
 const game: GameModule = {
   mount(stage, ctx) {
@@ -40,7 +40,7 @@ const game: GameModule = {
         g.fillRect(Math.round(p.x - b.r), Math.round(p.y - b.r), Math.round(b.r * 2), Math.round(b.r * 2));
         if (t > safeUntil && hits(b, t, px, py, PLAYER_R)) { gone.add(i); lives--; safeUntil = t + INVULN_MS; sfx('bad'); wrap.classList.remove('is-hit'); void wrap.offsetWidth; wrap.classList.add('is-hit'); }
       }
-      if (t > safeUntil || Math.floor(t / 90) % 2) { g.fillStyle = '#1560d4'; g.fillRect(Math.round(px - PLAYER_R), Math.round(py - PLAYER_R), PLAYER_R * 2, PLAYER_R * 2); g.fillStyle = SCREEN; g.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6); }
+      if (t > safeUntil || Math.floor(t / 90) % 2) { g.fillStyle = '#16181f'; g.fillRect(Math.round(px - PLAYER_R), Math.round(py - PLAYER_R), PLAYER_R * 2, PLAYER_R * 2); g.fillStyle = SCREEN; g.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6); }
       hud.innerHTML = `<span class="ag-life">${'♥'.repeat(Math.max(0, lives))}${'♡'.repeat(LIVES - Math.max(0, lives))}</span><span>TIME ${(Math.min(t, DURATION_MS) / 1000).toFixed(1)} / 60</span>`;
       if (lives <= 0 || t >= DURATION_MS) return finish();
       raf = requestAnimationFrame(tick);

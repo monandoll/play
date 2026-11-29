@@ -3,9 +3,9 @@ import { createRng } from '../../lib/rng';
 export const MAX_SCORE = 1000;
 export const FLOORS = 25;
 /** 판의 폭과 바닥 블록의 폭(논리 단위) */
-export const SPAN = 600, BASE_W = 220;
+export const SPAN = 600, BASE_W = 170;
 /** 이만큼 안쪽으로 맞추면 폭이 줄지 않는다 */
-export const PERFECT = 6;
+export const PERFECT = 3;
 export const MIN_W = 8;
 const PER_FLOOR = MAX_SCORE / FLOORS;
 
@@ -14,7 +14,7 @@ export interface Floor { periodMs: number; fromLeft: boolean; }
 export function makeFloors(seed: number): Floor[] {
   const r = createRng(seed);
   const start = r.next() < 0.5;
-  return Array.from({ length: FLOORS }, (_, k) => ({ periodMs: Math.round(2400 - 55 * k - r.next() * 150), fromLeft: k % 2 ? !start : start }));
+  return Array.from({ length: FLOORS }, (_, k) => ({ periodMs: Math.round(1700 - 38 * k - r.next() * 120), fromLeft: k % 2 ? !start : start }));
 }
 
 /** 움직이는 블록의 왼쪽 끝 위치. 한 주기에 판을 왕복한다. */

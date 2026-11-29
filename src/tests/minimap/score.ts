@@ -3,9 +3,9 @@ import { createRng } from '../../lib/rng';
 export const MAX_SCORE = 1000;
 export const GRID = 6;
 export const CELLS = GRID * GRID;
-export const COUNTS = [3, 4, 5, 6];
+export const COUNTS = [4, 5, 6, 7, 8];
 export const TOTAL = COUNTS.reduce((a, b) => a + b, 0);
-export const SHOW_MS = 1200;
+export const SHOW_MS = 900;
 
 export function makeRounds(seed: number): number[][] {
   const r = createRng(seed);

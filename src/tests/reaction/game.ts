@@ -22,15 +22,16 @@ const game: GameModule = {
     const show = (s: typeof state, b: string, m: string) => { state = s; pad.dataset.state = s; big.textContent = b; sub.textContent = m; };
     const later = (ms: number, fn: () => void) => { timer = window.setTimeout(() => { if (!dead) fn(); }, ms); };
 
+    // 신호가 뜰 때는 글자 힌트가 없다: 색으로만 구분한다
     function next() {
       idx++;
       if (idx >= SIGNALS) return finish();
-      show('wait', '기다려요', `${idx + 1} / ${SIGNALS} · 연두색이 되면 누르세요. 파란색은 속임 신호예요`);
+      show('wait', '기다려요', `${idx + 1} / ${SIGNALS} · 연두색만 누르세요. 청록색은 속임 신호예요`);
       later(signals[idx].waitMs, () => {
         raf = onNextFrame((t) => {
           if (dead) return;
-          if (signals[idx].fake) { show('fake', '참아요', '속임 신호'); later(FAKE_SHOW_MS, () => { show('pause', '잘 참았어요', ''); later(600, next); }); }
-          else { show('go', '지금!', ''); t0 = t; }
+          if (signals[idx].fake) { show('fake', '', ''); later(FAKE_SHOW_MS, () => { show('pause', '잘 참았어요', ''); later(600, next); }); }
+          else { show('go', '', ''); t0 = t; }
         });
       });
     }
@@ -38,8 +39,8 @@ const game: GameModule = {
     function press(stamp: number) {
       if (dead || state === 'pause') return;
       clearTimeout(timer); cancelAnimationFrame(raf);
-      if (state === 'wait') { sfx('bad'); mistakes++; show('pause', '너무 빨랐어요', '실수 1번 (80점 감점)'); }
-      else if (state === 'fake') { sfx('bad'); mistakes++; show('pause', '속았어요', '실수 1번 (80점 감점)'); }
+      if (state === 'wait') { sfx('bad'); mistakes++; show('pause', '너무 빨랐어요', '실수 1번 (120점 감점)'); }
+      else if (state === 'fake') { sfx('bad'); mistakes++; show('pause', '속았어요', '실수 1번 (120점 감점)'); }
       else {
         const ms = stamp - t0;
         if (ms < MIN_MS) { voids++; show('pause', '무효', '사람이 낼 수 없는 속도라 기록하지 않았어요'); }

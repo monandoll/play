@@ -2,7 +2,7 @@ import type { GameStat } from './types';
 
 export interface CardData { site: string; siteUrl: string; title: string; score: number; maxScore: number; grade: string; rank: string; age: string; line: string; stats: GameStat[]; nick?: string; attempt: number; versus?: string; }
 
-const BG = '#eceef2', FG = '#16181f', DIM = '#5a5f6d', YELLOW = '#ffd60a', CYAN = '#1560d4', RED = '#d92d20', LINE = '#c7ccd6', GOLD = '#a86a00';
+const BG = '#eceef2', FG = '#16181f', DIM = '#5a5f6d', YELLOW = '#2447f0', CYAN = '#2447f0', RED = '#d92d20', LINE = '#c7ccd6', GOLD = '#2447f0';
 const PX = 'Galmuri11,"Malgun Gothic",monospace';
 
 /** 결과 이미지(1200x630). 화면의 결과 화면과 같은 구성. 사이트 주소를 항상 넣는다. */
@@ -23,8 +23,8 @@ export async function drawCard(c: CardData): Promise<HTMLCanvasElement> {
   g.textAlign = 'center'; g.fillStyle = FG; g.fillText(c.title, W / 2, 98, 560); g.textAlign = 'left';
   bar(118);
   // 등급 글자
-  g.fillStyle = YELLOW; g.fillRect(70, 150, 240, 300); g.fillStyle = FG; g.font = f(250, true); g.textAlign = 'center'; g.fillText(c.rank, 190, 388);
-  g.font = f(24); g.fillStyle = FG; g.fillText('RANK', 190, 432); g.textAlign = 'left';
+  g.fillStyle = YELLOW; g.fillRect(70, 150, 240, 300); g.fillStyle = '#fff'; g.font = f(250, true); g.textAlign = 'center'; g.fillText(c.rank, 190, 388);
+  g.font = f(24); g.fillStyle = '#fff'; g.fillText('RANK', 190, 432); g.textAlign = 'left';
   // 점수
   g.font = f(26, true); g.fillStyle = RED; g.fillText('SCORE', 360, 186);
   g.font = f(150, true); g.fillStyle = FG; g.fillText(String(c.score).padStart(4, '0'), 352, 330);

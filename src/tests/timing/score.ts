@@ -1,16 +1,17 @@
 import { createRng } from '../../lib/rng';
 
 export const MAX_SCORE = 1000;
-export const ROUNDS = 5;
+export const ROUNDS = 8;
 export const MIN_MS = 300;
 export const TIMEOUT_MS = 6000;
-const PERFECT = 0.015, ZERO = 0.25, TOP = 200;
+const PERFECT = 0.01, ZERO = 0.12;
+export const TOP = MAX_SCORE / ROUNDS;
 
 export interface Round { periodMs: number; center: number; }
 
 export function makeRounds(seed: number): Round[] {
   const r = createRng(seed);
-  return Array.from({ length: ROUNDS }, () => ({ periodMs: r.int(900, 1600), center: 0.15 + r.next() * 0.7 }));
+  return Array.from({ length: ROUNDS }, () => ({ periodMs: r.int(600, 1100), center: 0.15 + r.next() * 0.7 }));
 }
 
 /** 바늘 위치(0~1). 한 주기에 왼쪽 → 오른쪽 → 왼쪽으로 왕복한다. */

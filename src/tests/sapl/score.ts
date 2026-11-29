@@ -6,8 +6,8 @@ export const DIRS = ['앞', '앞 오른쪽', '오른쪽', '뒤 오른쪽', '뒤'
 export const ROUNDS = 8;
 export const MAX_SCORE = 1000;
 export const MIN_MS = 150;
-export const TIMEOUT_MS = 8000;
-const FAST_MS = 1500, SLOW_MS = 5000, BONUS = 25;
+export const TIMEOUT_MS = 4000;
+const FAST_MS = 900, SLOW_MS = 2500, BONUS = 25, NEAR = 30;
 
 const isBack = (d: number) => d >= 3 && d <= 5;
 /** 앞뒤로 뒤집은 방향(좌우는 그대로) */
@@ -37,7 +37,7 @@ export function scoreRound(target: number, answer: number | null, ms: number): R
     const t = Math.min(1, Math.max(0, (SLOW_MS - ms) / (SLOW_MS - FAST_MS)));
     return { points: 100 + Math.round(BONUS * t), kind: 'hit', frontBack: false, ms };
   }
-  if (diff === 1) return { points: 50, kind: 'near', frontBack: false, ms };
+  if (diff === 1) return { points: NEAR, kind: 'near', frontBack: false, ms };
   return { points: 0, kind: 'miss', frontBack: answer === mirror(target), ms };
 }
 

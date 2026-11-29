@@ -3,11 +3,11 @@ import { median } from '../../lib/stats';
 
 export const MAX_SCORE = 1000;
 export const ENEMIES = 10;
-export const FRIENDS = 4;
-export const SHOW_MS = 1000;
+export const FRIENDS = 6;
+export const SHOW_MS = 650;
 export const MIN_MS = 100;
-export const FRIENDLY_PENALTY = 120;
-const FAST_MS = 350, TOP = 100, FLOOR = 40;
+export const FRIENDLY_PENALTY = 150;
+const FAST_MS = 230, TOP = 100, FLOOR = 40;
 
 export interface Target { friend: boolean; x: number; y: number; gapMs: number; }
 
@@ -32,6 +32,6 @@ export function summarize(raw: Raw): Summary {
   const s: Summary = { score: Math.max(0, sum - raw.friendlyShots * FRIENDLY_PENALTY), valid: true, hits: raw.hitTimes.length, friendlyShots: raw.friendlyShots, medianMs: raw.hitTimes.length ? Math.round(median(raw.hitTimes)) : 0 };
   if (raw.left) { s.valid = false; s.invalidReason = '중간에 다른 창을 보고 오셨네요. 이번 판은 기록하지 않았어요.'; }
   else if (raw.voids >= 3) { s.valid = false; s.invalidReason = '표적이 뜨기도 전에 누른 판이 많았어요. 보고 눌러 주세요.'; }
-  else if (raw.hitTimes.length === 0) { s.valid = false; s.invalidReason = '적을 하나도 못 맞혔어요. 빨간 마름모를 눌러 주세요.'; }
+  else if (raw.hitTimes.length === 0) { s.valid = false; s.invalidReason = '적을 하나도 못 맞혔어요. 마름모를 눌러 주세요.'; }
   return s;
 }

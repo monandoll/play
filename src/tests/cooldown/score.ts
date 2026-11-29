@@ -4,10 +4,10 @@ export const MAX_SCORE = 1000;
 export const SKILLS = 4;
 export const DURATION_MS = 75000;
 /** 이 시간까지는 게이지가 보인다. 그 뒤로는 감으로 센다. */
-export const VISIBLE_MS = 20000;
-export const EARLY_PENALTY = 15;
+export const VISIBLE_MS = 10000;
+export const EARLY_PENALTY = 25;
 export const EARLY_LOCK_MS = 1000;
-const ON_TIME_MS = 250, LATE_MS = 1500, LATE_VALUE = 0.3;
+const ON_TIME_MS = 150, LATE_MS = 900, LATE_VALUE = 0.2;
 const RANGES: [number, number][] = [[1800, 2500], [3400, 4300], [5200, 6300], [7200, 9000]];
 
 /** 스킬별 쿨타임(ms, 0.1초 단위). 짧은 것부터. */

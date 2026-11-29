@@ -56,7 +56,7 @@ const game: GameModule = {
       status.textContent = `${idx + 1} / ${ROUNDS} · 잘 들으세요`;
       timers.push(window.setTimeout(() => {
         if (dead) return;
-        sound(rounds[idx] * 45);
+        sound(rounds[idx] * 45, 2); // 발소리는 두 번뿐
         t0 = performance.now() + 40; open = true;
         btns.forEach((b) => (b.disabled = false));
         status.textContent = `${idx + 1} / ${ROUNDS} · 어느 쪽에서 났나요?`;
