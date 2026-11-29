@@ -36,7 +36,7 @@ export function playSteps(ctx: AudioContext, azimuthDeg: number, steps = 3, gap 
   for (let i = 0; i < steps; i++) {
     const t = t0 + i * gap;
     const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = i % 2 ? 0.92 : 1;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.12);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(7000, t); lp.frequency.exponentialRampToValueAtTime(1400, t + 0.12); // 고음을 남겨야 앞뒤 단서가 산다
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
     src.connect(lp).connect(g).connect(out); src.start(t); src.stop(t + 0.17);
     const thud = ctx.createOscillator(); thud.frequency.setValueAtTime(110, t); thud.frequency.exponentialRampToValueAtTime(55, t + 0.1);
