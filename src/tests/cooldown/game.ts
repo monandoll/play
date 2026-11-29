@@ -1,6 +1,7 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el } from '../../lib/game-util';
 import { makeSkills, idealCasts, castValue, summarize, DURATION_MS, VISIBLE_MS, EARLY_LOCK_MS } from './score';
+import { sfx } from '../../lib/sfx';
 import './game.css';
 
 const LABELS = ['Q', 'W', 'E', 'R'];
@@ -33,10 +34,10 @@ const game: GameModule = {
     function press(i: number, stamp: number) {
       if (dead || !t0) return;
       const t = stamp - t0, { b, fb } = btns[i];
-      if (t < readyAt[i]) { early++; readyAt[i] += EARLY_LOCK_MS; fb.textContent = '헛손질 -15'; b.dataset.fb = 'bad'; }
+      if (t < readyAt[i]) { sfx('bad'); early++; readyAt[i] += EARLY_LOCK_MS; fb.textContent = '헛손질 -15'; b.dataset.fb = 'bad'; }
       else {
         const delay = t - readyAt[i], v = castValue(delay);
-        values.push(v); readyAt[i] = t + cds[i]; lastCast[i] = t;
+        sfx(v === 1 ? 'ok' : 'click'); values.push(v); readyAt[i] = t + cds[i]; lastCast[i] = t;
         fb.textContent = v === 1 ? '칼같이!' : `${(delay / 1000).toFixed(1)}초 늦음`; b.dataset.fb = v === 1 ? 'good' : 'late';
       }
       window.setTimeout(() => { if (!dead) { fb.textContent = ''; delete b.dataset.fb; } }, 700);

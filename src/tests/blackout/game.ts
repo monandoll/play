@@ -2,6 +2,7 @@ import type { GameModule } from '../../lib/types';
 import { getAudio, playSteps } from '../../lib/audio';
 import { watchLeave, el } from '../../lib/game-util';
 import { makeWaves, scoreWave, summarize, LIVES, WAVES, type WaveScore } from './score';
+import { sfx } from '../../lib/sfx';
 import './game.css';
 
 const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
@@ -36,7 +37,7 @@ const game: GameModule = {
     paint();
     hearE.addEventListener('click', () => { sound(-90, false); status.textContent = '낮고 무거운 발소리 = 적. 그 방향을 누르세요.'; });
     hearF.addEventListener('click', () => { sound(90, true); status.textContent = '높고 빠른 발소리 = 아군. 누르면 안 됩니다.'; });
-    go.addEventListener('click', () => { try { getAudio(); } catch { audioFailed = true; } pre.remove(); started = performance.now(); next(); });
+    go.addEventListener('click', () => { sfx('click'); try { getAudio(); } catch { audioFailed = true; } pre.remove(); started = performance.now(); next(); });
     const onKey = (e: KeyboardEvent) => { const d = KEYS[e.code]; if (d !== undefined && open) { e.preventDefault(); answer(d); } };
     document.addEventListener('keydown', onKey);
 
@@ -60,7 +61,7 @@ const game: GameModule = {
       if (!open || dead) return;
       open = false; delete wrap.dataset.open; clearTimeout(limit);
       const w = waves[idx], r = scoreWave(w, dir, performance.now() - t0);
-      results.push(r); score += r.points; if (r.lifeLost) lives--;
+      results.push(r); score += r.points; if (r.lifeLost) lives--; sfx(r.lifeLost ? 'bad' : r.kind === 'void' ? 'click' : 'ok');
       btns.forEach((b) => (b.disabled = true));
       btns[w.dir].classList.add(w.friendly ? 'is-friend' : 'is-target');
       if (dir !== null && dir !== w.dir) btns[dir].classList.add('is-wrong');

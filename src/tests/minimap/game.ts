@@ -1,6 +1,7 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el } from '../../lib/game-util';
 import { makeRounds, countCorrect, summarize, CELLS, SHOW_MS } from './score';
+import { sfx } from '../../lib/sfx';
 import './game.css';
 
 const game: GameModule = {
@@ -39,11 +40,11 @@ const game: GameModule = {
     }
     function pick(i: number) {
       if (!picking || dead || picks.includes(i)) return;
-      picks.push(i); cells[i].classList.add('is-pick');
+      picks.push(i); cells[i].classList.add('is-pick'); sfx('click');
       status.textContent = `${picks.length} / ${rounds[idx].length}`;
       if (picks.length < rounds[idx].length) return;
       picking = false; grid.dataset.phase = 'reveal';
-      const n = countCorrect(rounds[idx], picks); correct.push(n);
+      const n = countCorrect(rounds[idx], picks); correct.push(n); sfx(n === rounds[idx].length ? 'ok' : 'bad');
       const target = new Set(rounds[idx]);
       cells.forEach((c, k) => { c.disabled = true; if (target.has(k)) c.classList.add('is-dot'); if (picks.includes(k)) c.classList.add(target.has(k) ? 'is-right' : 'is-wrong'); });
       status.textContent = `${n} / ${rounds[idx].length}칸 맞혔어요`;

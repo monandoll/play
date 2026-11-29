@@ -1,6 +1,7 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el } from '../../lib/game-util';
 import { makeRounds, markerAt, pointsForError, summarize, MIN_MS, TIMEOUT_MS } from './score';
+import { sfx } from '../../lib/sfx';
 import './game.css';
 
 const game: GameModule = {
@@ -37,14 +38,14 @@ const game: GameModule = {
     function stop(stamp: number | null) {
       if (dead || !live) return;
       live = false; clearTimeout(timer); cancelAnimationFrame(raf); pad.dataset.state = 'stopped';
-      if (stamp === null) { errors.push(null); status.textContent = '시간 초과'; }
+      if (stamp === null) { sfx('bad'); errors.push(null); status.textContent = '시간 초과'; }
       else {
         const t = stamp - t0;
-        if (t < MIN_MS) { voids++; errors.push(null); status.textContent = '너무 빨라서 무효'; }
+        if (t < MIN_MS) { sfx('bad'); voids++; errors.push(null); status.textContent = '너무 빨라서 무효'; }
         else {
           const pos = markerAt(rounds[idx], t), err = Math.abs(pos - rounds[idx].center);
           needle.style.left = `${pos * 100}%`; errors.push(err);
-          const pts = pointsForError(err);
+          const pts = pointsForError(err); sfx(pts >= 100 ? 'ok' : 'bad');
           status.textContent = pts === 200 ? '칼타이밍! +200' : `오차 ${Math.round(err * 100)}% · +${pts}`;
         }
       }

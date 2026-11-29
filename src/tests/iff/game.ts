@@ -1,6 +1,7 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el, onNextFrame } from '../../lib/game-util';
 import { makeTargets, summarize, MIN_MS, SHOW_MS } from './score';
+import { sfx } from '../../lib/sfx';
 import './game.css';
 
 const game: GameModule = {
@@ -37,8 +38,8 @@ const game: GameModule = {
       clearTimeout(timer);
       const ms = (e.timeStamp > 0 ? e.timeStamp : performance.now()) - t0;
       if (ms < MIN_MS) voids++;
-      else if (targets[idx].friend) { friendlyShots++; field.classList.remove('is-oops'); void field.offsetWidth; field.classList.add('is-oops'); }
-      else hitTimes.push(ms);
+      else if (targets[idx].friend) { sfx('bad'); friendlyShots++; field.classList.remove('is-oops'); void field.offsetWidth; field.classList.add('is-oops'); }
+      else { sfx('ok'); hitTimes.push(ms); }
       next();
     };
     tg.addEventListener('pointerdown', onDown);

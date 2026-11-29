@@ -1,6 +1,7 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el, onNextFrame } from '../../lib/game-util';
 import { makeRounds, roundPoints, summarize, ROUNDS, STRIKES, TIMEOUT_MS } from './score';
+import { sfx } from '../../lib/sfx';
 import './game.css';
 
 const game: GameModule = {
@@ -41,7 +42,7 @@ const game: GameModule = {
       open = false; clearTimeout(timer); clearTimeout(limit);
       const r = rounds[idx], right = r.ally > r.enemy, ok = pick === right;
       const p = roundPoints(ok, Math.max(0, stamp - hideAt));
-      points.push(p); if (!ok) strikes++;
+      points.push(p); if (!ok) strikes++; sfx(ok ? 'ok' : 'bad');
       retreat.disabled = fight.disabled = true; wrap.dataset.phase = 'reveal';
       status.textContent = `아군 ${r.ally} : 적 ${r.enemy} — ${pick === null ? '시간 초과' : ok ? `정답 +${Math.round(p)}` : right ? '싸웠어야 했다' : '뺐어야 했다'}`;
       if (!ok) { wrap.classList.remove('is-bad'); void wrap.offsetWidth; wrap.classList.add('is-bad'); }

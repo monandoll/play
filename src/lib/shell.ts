@@ -9,6 +9,7 @@ import { drawCard } from './card';
 import { ageBand } from './age';
 import { combine } from '../bundles/combine';
 import { spriteSvg, moodFor, rankLetter } from './mascot';
+import { sfx } from './sfx';
 
 export interface Boot {
   id: string; title: string; maxScore: number; grades: Grade[];
@@ -69,11 +70,11 @@ export function boot(stage: HTMLElement): void {
     const run = async (i: number) => {
       const step = b.steps[i];
       const mod = (await games[`../tests/${step.slug}/game.ts`]()).default;
-      stage.innerHTML = '';
+      stage.innerHTML = ''; stage.dataset.game = '1'; sfx('start');
       current = mod.mount(stage, {
         seed: seed + i, input,
         onDone: (r) => {
-          current?.destroy(); current = null;
+          current?.destroy(); current = null; delete stage.dataset.game;
           if (!r.valid) return showInvalid(r, () => run(i));
           done.push({ slug: step.slug, title: step.title, r });
           if (i + 1 < b.steps.length) return showBetween(i + 1);
@@ -134,6 +135,7 @@ export function boot(stage: HTMLElement): void {
     if (first === null) store.set(`mnd_first_${b.id}`, String(x.score));
     if (x.score > Number(store.get(`mnd_best_${b.id}`) ?? -1)) store.set(`mnd_best_${b.id}`, String(x.score));
     const mood = moodFor(x.score, b.maxScore);
+    sfx(x.score >= b.maxScore * 0.45 ? 'clear' : 'bad');
     stage.innerHTML = `<div class="result" data-result data-score="${x.score}">
 <p class="slip-head"><span>RESULT · ${esc(b.title)}</span><span data-attempt>${x.attempt === 1 ? '첫 판 기록' : x.attempt + '번째 판'} · ${input === 'touch' ? '터치' : '마우스'}</span></p>
 <div class="res"><div class="rank" data-rank>${rankLetter(x.score, b.maxScore)}<small>RANK</small></div>

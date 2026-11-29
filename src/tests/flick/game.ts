@@ -1,6 +1,7 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el, onNextFrame } from '../../lib/game-util';
 import { makeTargets, summarize, MIN_MS, TARGETS, TIME_CAP_MS } from './score';
+import { sfx } from '../../lib/sfx';
 import './game.css';
 
 const game: GameModule = {
@@ -33,10 +34,10 @@ const game: GameModule = {
       e.preventDefault(); e.stopPropagation();
       if (dead || !live) return;
       const ms = stampOf(e) - t0;
-      if (ms < MIN_MS) voids++; else hitTimes.push(ms);
+      sfx('ok'); if (ms < MIN_MS) voids++; else hitTimes.push(ms);
       next();
     };
-    const onField = (e: PointerEvent) => { e.preventDefault(); if (!dead && live) { misses++; field.classList.remove('is-miss'); void field.offsetWidth; field.classList.add('is-miss'); } };
+    const onField = (e: PointerEvent) => { e.preventDefault(); if (!dead && live) { sfx('bad'); misses++; field.classList.remove('is-miss'); void field.offsetWidth; field.classList.add('is-miss'); } };
     dot.addEventListener('pointerdown', onDot);
     field.addEventListener('pointerdown', onField);
 

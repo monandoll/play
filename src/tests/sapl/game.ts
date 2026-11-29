@@ -2,6 +2,7 @@ import type { GameModule } from '../../lib/types';
 import { getAudio, playSteps } from '../../lib/audio';
 import { watchLeave, el } from '../../lib/game-util';
 import { DIRS, ROUNDS, TIMEOUT_MS, makeRounds, scoreRound, summarize, type RoundScore } from './score';
+import { sfx } from '../../lib/sfx';
 import './game.css';
 
 const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
@@ -38,11 +39,11 @@ const game: GameModule = {
     wrap.append(status, ring, pre);
     stage.append(wrap);
 
-    check.addEventListener('click', () => {
+    check.addEventListener('click', () => { sfx('click');
       status.textContent = '왼쪽 → 오른쪽 순서로 들리면 정상이에요. 반대면 이어폰을 바꿔 끼세요.';
       sound(-90, 2); timers.push(window.setTimeout(() => sound(90, 2), 900));
     });
-    go.addEventListener('click', () => { try { getAudio(); } catch { audioFailed = true; } pre.remove(); started = performance.now(); next(); });
+    go.addEventListener('click', () => { sfx('click'); try { getAudio(); } catch { audioFailed = true; } pre.remove(); started = performance.now(); next(); });
 
     const onKey = (e: KeyboardEvent) => { const d = KEYS[e.code]; if (d !== undefined && open) { e.preventDefault(); answer(d); } };
     document.addEventListener('keydown', onKey);
@@ -67,7 +68,7 @@ const game: GameModule = {
       if (!open || dead) return;
       open = false; clearTimeout(limit);
       const r = scoreRound(rounds[idx], dir, performance.now() - t0);
-      results.push(r);
+      results.push(r); sfx(r.kind === 'hit' || r.kind === 'near' ? 'ok' : 'bad');
       btns.forEach((b) => (b.disabled = true));
       btns[rounds[idx]].classList.add('is-target');
       if (dir !== null && dir !== rounds[idx]) btns[dir].classList.add('is-wrong');

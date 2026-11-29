@@ -35,7 +35,7 @@ const og = absUrl(ogImage, Astro.site);
 <header class="hud">
   <div><span class="k">1UP</span><label><span class="visually">이름</span><input id="who" maxlength="12" autocomplete="off" placeholder="이름 입력" aria-label="이름"></label></div>
   <div class="mid"><span class="k">HI-SCORE</span><span class="v cy" data-hi>0000</span></div>
-  <div class="end"><span class="k">CREDIT</span><a class="v" href={url('/')}>FREE PLAY</a></div>
+  <div class="end"><span class="k">CREDIT <a href={url('/')}>FREE PLAY</a></span><button class="v snd" type="button" data-snd aria-pressed="true">SOUND ON</button></div>
 </header>
 )}
 <main><slot /></main>
@@ -49,6 +49,7 @@ const og = absUrl(ogImage, Astro.site);
 <style is:global>.visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
 {!bare && <script>
   import { cleanNickname } from '../lib/nickname';
+  import { sfx, sfxEnabled, setSfx } from '../lib/sfx';
   // 상단 줄: 이름은 도전 링크와 기록 이미지에 쓰이고, HI-SCORE는 이 브라우저의 최고 점수다.
   const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
   const who = document.getElementById('who') as HTMLInputElement | null;
@@ -56,6 +57,16 @@ const og = absUrl(ogImage, Astro.site);
     who.value = get('mnd_nick') ?? '';
     who.addEventListener('change', () => { const c = cleanNickname(who.value); try { c.ok ? localStorage.setItem('mnd_nick', c.value) : localStorage.removeItem('mnd_nick'); } catch { /* 저장소가 막힌 경우 */ } who.value = c.ok ? c.value : ''; });
   }
+  // 눌렀는지 알 수 있게: 버튼·링크·입력 칸을 누르면 짧은 소리가 난다. 게임 안 입력은 각 게임이 맞음/틀림 소리를 따로 낸다.
+  const snd = document.querySelector<HTMLButtonElement>('[data-snd]');
+  const paintSnd = () => { if (snd) { const on = sfxEnabled(); snd.textContent = on ? 'SOUND ON' : 'SOUND OFF'; snd.setAttribute('aria-pressed', String(on)); } };
+  paintSnd();
+  snd?.addEventListener('click', () => { setSfx(!sfxEnabled()); paintSnd(); sfx('click'); });
+  document.addEventListener('pointerdown', (e) => {
+    const t = (e.target as HTMLElement).closest?.('button, a, summary, input');
+    if (t && !t.closest('[data-game]')) sfx('click');
+  }, true);
+  document.addEventListener('keydown', (e) => { if (!e.repeat && (e.key === 'Enter' || e.key === ' ' || e.key.startsWith('Arrow') || /^[0-9]$/.test(e.key)) && !document.querySelector('[data-game]')) sfx('click'); }, true);
   const hi = document.querySelector('[data-hi]');
   if (hi) { let best = 0; try { for (const k of Object.keys(localStorage)) if (k.startsWith('mnd_best_')) best = Math.max(best, Number(localStorage.getItem(k)) || 0); } catch { /* 무시 */ } hi.textContent = String(best).padStart(4, '0'); }
 </script>}

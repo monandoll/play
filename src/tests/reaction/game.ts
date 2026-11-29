@@ -1,6 +1,7 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el, onNextFrame } from '../../lib/game-util';
 import { makeRounds, summarize, MIN_MS, SIGNALS } from './score';
+import { sfx } from '../../lib/sfx';
 import './game.css';
 
 const FAKE_SHOW_MS = 1000;
@@ -37,12 +38,12 @@ const game: GameModule = {
     function press(stamp: number) {
       if (dead || state === 'pause') return;
       clearTimeout(timer); cancelAnimationFrame(raf);
-      if (state === 'wait') { mistakes++; show('pause', '너무 빨랐어요', '실수 1번 (80점 감점)'); }
-      else if (state === 'fake') { mistakes++; show('pause', '속았어요', '실수 1번 (80점 감점)'); }
+      if (state === 'wait') { sfx('bad'); mistakes++; show('pause', '너무 빨랐어요', '실수 1번 (80점 감점)'); }
+      else if (state === 'fake') { sfx('bad'); mistakes++; show('pause', '속았어요', '실수 1번 (80점 감점)'); }
       else {
         const ms = stamp - t0;
         if (ms < MIN_MS) { voids++; show('pause', '무효', '사람이 낼 수 없는 속도라 기록하지 않았어요'); }
-        else { times.push(ms); show('pause', `${Math.round(ms)}ms`, ''); }
+        else { sfx('ok'); times.push(ms); show('pause', `${Math.round(ms)}ms`, ''); }
       }
       later(800, next);
     }
