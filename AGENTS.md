@@ -78,6 +78,11 @@
 
 자세한 내용은 `docs/adding-a-test.md`.
 
+## 검색 등록
+
+- Google Search Console: `https://monandoll.github.io/play/` 속성, 소유 확인은 `public/googlebe03aa419ece2a7f.html`. 이 파일을 지우지 않는다.
+- 새 페이지를 올리면 sitemap은 자동으로 갱신된다. 색인 요청은 오너 승인 뒤에 한다.
+
 ## 명령
 
 ```

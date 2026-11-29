@@ -1,11 +1,11 @@
 // 빌드 결과물(dist)의 검색 노출 체크리스트 검사: node scripts/check-seo.mjs
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, basename } from 'node:path';
 
 const SITE = 'https://monandoll.github.io/play/';
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') ? [p] : []; });
 // 검색 엔진 소유 확인 파일(google….html, naver….html)은 페이지가 아니므로 검사에서 뺀다
-const files = walk('dist').filter((f) => !/[\/](google|naver)[0-9a-z]+.html$/.test(f));
+const files = walk('dist').filter((f) => !/^(google|naver)[0-9a-z]+[.]html$/.test(basename(f)));
 const errors = [], titles = new Map(), descs = new Map();
 const one = (html, re) => (html.match(re) ?? [])[1];
 const strip = (html) => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
