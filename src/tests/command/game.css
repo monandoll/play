@@ -2,18 +2,21 @@
 .cm-hud{margin:0;font-size:14px;color:var(--dim);white-space:pre}
 .cm-seq{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:56px}
 .cm-tok{width:48px;height:48px;border:2px solid var(--fg);display:grid;place-items:center;font-size:24px;font-weight:700}
-.cm-tok.is-btn{border-radius:50%;border-color:var(--yellow);color:var(--yellow)}
-.cm-tok.is-ok{background:var(--green);border-color:var(--green);color:#052010}
+.cm-tok.is-btn{border-radius:50%;border-color:var(--gold);color:var(--gold)}
+.cm[data-hidden] .cm-tok:not(.is-ok):not(.is-bad){color:transparent;border-style:dashed}
+.cm[data-hidden] .cm-tok:not(.is-ok):not(.is-bad)::after{content:"?";color:var(--dim);position:absolute}
+.cm-tok{position:relative}
+.cm-tok.is-ok{background:var(--green);border-color:var(--green);color:#fff}
 .cm-tok.is-bad{background:var(--red);border-color:var(--red);color:#fff}
 .cm-bar{width:min(100%,420px);height:8px;border:1px solid var(--line)}
 .cm-fill{display:block;height:100%;background:var(--cyan);width:100%}
 .cm-status{margin:0;font-weight:700;min-height:1.7em;font-size:14px}
-.cm[data-phase=input] .cm-status{color:var(--yellow)}
+.cm[data-phase=input] .cm-status{color:var(--gold)}
 .cm-pad{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap}
 .cm-dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:4px}
 .cm-dpad .is-u{grid-column:2;grid-row:1}.cm-dpad .is-l{grid-column:1;grid-row:2}.cm-dpad .is-d{grid-column:2;grid-row:2}.cm-dpad .is-r{grid-column:3;grid-row:2}
 .cm-btns{display:flex;gap:8px}
 .cm-key{width:52px;height:52px;border:2px solid var(--fg);background:var(--screen);color:var(--fg);font:700 20px var(--px);border-radius:0;cursor:pointer;touch-action:manipulation;padding:0;line-height:1}
-.cm-btns .cm-key{border-radius:50%;border-color:var(--yellow);color:var(--yellow);width:58px;height:58px}
+.cm-btns .cm-key{border-radius:50%;border-color:var(--gold);color:var(--gold);width:58px;height:58px}
 .cm-key small{display:block;font-size:10px;font-weight:400;color:var(--dim)}
-.cm-key:active{background:var(--fg);color:#000}
+.cm-key:active{background:var(--fg);color:var(--bg)}

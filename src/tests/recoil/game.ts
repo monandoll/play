@@ -1,7 +1,7 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el, makeCanvas, SCREEN } from '../../lib/game-util';
 import { sfx } from '../../lib/sfx';
-import { makeSprays, isHit, summarize, SPRAYS, SHOTS, SHOT_MS, TARGET_R, W, H } from './score';
+import { makeSprays, targetAt, isHit, summarize, SPRAYS, SHOTS, SHOT_MS, TARGET_R, W, H } from './score';
 import '../dodge/game.css';
 
 const game: GameModule = {
@@ -12,15 +12,15 @@ const game: GameModule = {
     const hud = el('p', 'ag-hud'); wrap.append(hud); stage.append(wrap);
     const { cv, g, toLogical } = makeCanvas(wrap, W, H);
     cv.style.cursor = 'none';
-    wrap.append(el('p', 'ag-hint', '과녁 위에서 누른 채로 있으면 연사됩니다. 조준점이 튀는 반대로 끌어서 과녁에 붙이세요. 떼면 그 연사는 끝납니다.'));
-    let idx = 0, n = 0, firing = false, nextAt = 0, px = W / 2, py = H / 2, hits = 0, fired = 0, raf = 0, dead = false, pauseUntil = 0;
+    wrap.append(el('p', 'ag-hint', '움직이는 과녁 위에서 누른 채로 있으면 연사됩니다. 조준점이 튀는 반대로 끌면서 과녁을 따라가세요. 떼면 그 연사는 끝납니다.'));
+    let idx = 0, n = 0, firing = false, nextAt = 0, shownAt = performance.now(), px = W / 2, py = H / 2, hits = 0, fired = 0, raf = 0, dead = false, pauseUntil = 0;
     let marks: { x: number; y: number; ok: boolean }[] = [];
     const started = performance.now();
     const sync = () => { wrap.dataset.spray = String(idx); wrap.dataset.tx = String(sprays[Math.min(idx, SPRAYS - 1)].tx); wrap.dataset.ty = String(sprays[Math.min(idx, SPRAYS - 1)].ty); };
     sync();
 
     const move = (e: PointerEvent) => { const p = toLogical(e); px = p.x; py = p.y; };
-    const endSpray = (now: number) => { firing = false; idx++; pauseUntil = now + 800; if (idx < SPRAYS) window.setTimeout(() => { if (!dead) { marks = []; sync(); } }, 780); };
+    const endSpray = (now: number) => { firing = false; idx++; pauseUntil = now + 800; if (idx < SPRAYS) window.setTimeout(() => { if (!dead) { marks = []; shownAt = performance.now(); sync(); } }, 780); };
     cv.addEventListener('pointermove', move);
     cv.addEventListener('pointerdown', (e) => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); move(e); const now = performance.now(); if (!firing && idx < SPRAYS && now >= pauseUntil) { firing = true; n = 0; nextAt = now; marks = []; } });
     const up = () => { if (firing) endSpray(performance.now()); };
@@ -28,20 +28,20 @@ const game: GameModule = {
 
     function tick(now: number) {
       if (dead) return;
-      const sp = sprays[Math.min(idx, SPRAYS - 1)];
+      const sp = sprays[Math.min(idx, SPRAYS - 1)], tg = targetAt(sp, now - shownAt);
       while (firing && now >= nextAt && n < SHOTS) {
-        const k = sp.kick[n], x = px + k.x, y = py + k.y, ok = isHit(x - sp.tx, y - sp.ty);
+        const k = sp.kick[n], x = px + k.x, y = py + k.y, at = targetAt(sp, nextAt - shownAt), ok = isHit(x - at.x, y - at.y);
         marks.push({ x, y, ok }); fired++; if (ok) hits++; n++; nextAt += SHOT_MS; sfx('click');
         if (n >= SHOTS) endSpray(now);
       }
       g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
       if (idx < SPRAYS || now < pauseUntil) {
-        g.strokeStyle = '#f2f1e6'; g.lineWidth = 2; g.strokeRect(sp.tx - TARGET_R, sp.ty - TARGET_R, TARGET_R * 2, TARGET_R * 2);
-        g.fillStyle = '#ffd60a'; g.fillRect(sp.tx - 3, sp.ty - 3, 6, 6);
+        g.strokeStyle = '#16181f'; g.lineWidth = 2; g.strokeRect(Math.round(tg.x) - TARGET_R, tg.y - TARGET_R, TARGET_R * 2, TARGET_R * 2);
+        g.fillStyle = '#e6a700'; g.fillRect(Math.round(tg.x) - 3, tg.y - 3, 6, 6);
       }
-      for (const m of marks) { g.fillStyle = m.ok ? '#3fdc74' : '#ff4a3d'; g.fillRect(Math.round(m.x - 2), Math.round(m.y - 2), 4, 4); }
+      for (const m of marks) { g.fillStyle = m.ok ? '#0d8a4a' : '#d92d20'; g.fillRect(Math.round(m.x - 2), Math.round(m.y - 2), 4, 4); }
       const k = firing ? sp.kick[Math.min(n, SHOTS - 1)] : { x: 0, y: 0 }, cx = Math.round(px + k.x), cy = Math.round(py + k.y);
-      g.fillStyle = '#4ed8ff'; g.fillRect(cx - 10, cy - 1, 7, 2); g.fillRect(cx + 3, cy - 1, 7, 2); g.fillRect(cx - 1, cy - 10, 2, 7); g.fillRect(cx - 1, cy + 3, 2, 7);
+      g.fillStyle = '#1560d4'; g.fillRect(cx - 10, cy - 1, 7, 2); g.fillRect(cx + 3, cy - 1, 7, 2); g.fillRect(cx - 1, cy - 10, 2, 7); g.fillRect(cx - 1, cy + 3, 2, 7);
       hud.innerHTML = `<span>SPRAY ${Math.min(idx + 1, SPRAYS)} / ${SPRAYS}${firing ? ` · ${SHOTS - n}발 남음` : ''}</span><span>HIT ${String(hits).padStart(3, '0')} / ${SPRAYS * SHOTS}</span>`;
       if (idx >= SPRAYS && now >= pauseUntil) return finish();
       raf = requestAnimationFrame(tick);

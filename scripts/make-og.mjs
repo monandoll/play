@@ -10,16 +10,16 @@ for (const f of readdirSync('src/bundles')) if (/^(?!registry|combine|bundle).*\
 const font = (name) => `data:font/woff2;base64,${readFileSync(`public/fonts/${name}`).toString('base64')}`;
 const html = (i) => `<!doctype html><html lang="ko"><head><style>
 @font-face{font-family:G;src:url(${font('Galmuri11.woff2')});font-weight:400}@font-face{font-family:G;src:url(${font('Galmuri11-Bold.woff2')});font-weight:700}
-body{margin:0;width:1200px;height:630px;background:#262b47;color:#f6f5ea;font-family:G,'Malgun Gothic',monospace;word-break:keep-all;padding:44px 64px;box-sizing:border-box;display:flex;flex-direction:column}
+body{margin:0;width:1200px;height:630px;background:#eceef2;color:#16181f;font-family:G,'Malgun Gothic',monospace;word-break:keep-all;padding:44px 64px;box-sizing:border-box;display:flex;flex-direction:column}
 </style></head><body>
-<div style="display:flex;justify-content:space-between;font-size:26px;font-weight:700"><span style="color:#ff6152">1UP</span><span style="color:#ffd60a">HI-SCORE</span><span style="color:#b7bbd6">FREE PLAY</span></div>
-<div style="display:flex;justify-content:space-between;font-size:26px"><span style="color:#6fe0ff">YOU</span><span>1000</span><span style="color:#b7bbd6">모난돌 플레이</span></div>
-<div style="border-top:4px solid #f6f5ea;margin-top:18px"></div>
-<div style="font-size:26px;color:#6fe0ff;margin-top:38px">${i.duration}</div>
-<div style="font-weight:700;font-size:${i.title.length > 9 ? 84 : 112}px;line-height:1.2;color:#ffd60a;margin-top:6px">${i.title}</div>
+<div style="display:flex;justify-content:space-between;font-size:26px;font-weight:700"><span style="color:#d92d20">1UP</span><span style="color:#a86a00">HI-SCORE</span><span style="color:#5a5f6d">FREE PLAY</span></div>
+<div style="display:flex;justify-content:space-between;font-size:26px"><span style="color:#1560d4">YOU</span><span>1000</span><span style="color:#5a5f6d">모난돌 플레이</span></div>
+<div style="border-top:4px solid #16181f;margin-top:18px"></div>
+<div style="font-size:26px;color:#1560d4;margin-top:38px">${i.duration}</div>
+<div style="font-weight:700;font-size:${i.title.length > 9 ? 84 : 112}px;line-height:1.25;margin-top:6px"><span style="background:linear-gradient(transparent 62%,#ffd60a 62%);padding:0 .1em">${i.title}</span></div>
 <div style="font-size:32px;line-height:1.5;margin-top:14px;max-width:1000px">${i.tagline}</div>
-<div style="margin-top:auto;font-size:30px;font-weight:700">▶ PRESS START <span style="color:#b7bbd6;font-weight:400;font-size:24px;margin-left:18px">등급 · 점수 · 게임 나이대 · 같은 문제로 대결</span></div>
-<div style="border-top:3px solid #4d5480;margin-top:18px;padding-top:14px;font-size:26px;font-weight:700;color:#ffd60a">monandoll.github.io/play</div>
+<div style="margin-top:auto;font-size:30px;font-weight:700">▶ PRESS START <span style="color:#5a5f6d;font-weight:400;font-size:24px;margin-left:18px">등급 · 점수 · 게임 나이대 · 같은 문제로 대결</span></div>
+<div style="border-top:3px solid #c7ccd6;margin-top:18px;padding-top:14px;font-size:26px;font-weight:700;color:#16181f">monandoll.github.io/play</div>
 </body></html>`;
 mkdirSync('public/og', { recursive: true });
 const b = await chromium.launch();

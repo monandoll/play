@@ -210,7 +210,7 @@ test('커맨드 입력: 틀린 키를 누르면 그 커맨드는 실패한다', 
   await expect(page.locator('.cm-status')).toContainText('실패');
 });
 
-test('반동 제어: 과녁에 대고 누르고만 있으면 첫 몇 발만 맞는다', async ({ page }) => {
+test('반동 제어: 반동을 안 잡고 누르고만 있으면 거의 안 맞는다', async ({ page }) => {
   test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(120_000);
   await page.goto(`t/recoil/?s=${SEED}`); await start(page);
   const wrap = page.locator('[data-field="recoil"]'), cv = wrap.locator('canvas');
@@ -224,7 +224,7 @@ test('반동 제어: 과녁에 대고 누르고만 있으면 첫 몇 발만 맞�
     await page.waitForTimeout(3300); // 30발
   }
   const score = await expectResult(page);
-  expect(score).toBeGreaterThan(20); expect(score).toBeLessThan(400); // 반동을 안 잡으면 낮게 나와야 한다
+  expect(score).toBeLessThan(200); // 과녁이 움직이고 반동이 커서, 가만히 누르고만 있으면 낮게 나와야 한다
   await expect(page.locator('.slip-t')).toContainText('150발');
 });
 

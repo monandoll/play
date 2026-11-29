@@ -4,29 +4,34 @@ export const MAX_SCORE = 1000;
 export const SPRAYS = 5;
 export const SHOTS = 30;
 export const SHOT_MS = 100;
-export const TARGET_R = 26;
+export const TARGET_R = 17;
 export const W = 800, H = 450;
 
 export interface Vec { x: number; y: number; }
-/** kick[n]: n번째 발이 조준점에서 얼마나 벗어나 꽂히는지(누적). 위쪽이 음수. */
-export interface Spray { tx: number; ty: number; kick: Vec[]; }
+/** kick[n]: n번째 발이 조준점에서 얼마나 벗어나 꽂히는지(누적). 위쪽이 음수. 과녁은 tx를 중심으로 좌우로 움직인다. */
+export interface Spray { tx: number; ty: number; amp: number; periodMs: number; phase: number; kick: Vec[]; }
 
-/** 어떤 게임의 반동도 아니다. 처음 10발은 위로 오르고 그 뒤는 좌우로 흔들리게 직접 만든다. */
+/** 어떤 게임의 반동도 아니다. 처음 10발은 위로 크게 오르고 그 뒤는 좌우로 흔들리며, 탄마다 조금씩 튄다. */
 export function makeSprays(seed: number): Spray[] {
   const r = createRng(seed);
   return Array.from({ length: SPRAYS }, () => {
     const kick: Vec[] = [{ x: 0, y: 0 }];
     let x = 0, y = 0, dir = r.next() < 0.5 ? -1 : 1;
     for (let i = 1; i < SHOTS; i++) {
-      if (i < 10) { y -= 14 + r.next() * 10; x += (r.next() - 0.5) * 8; }
+      if (i < 10) { y -= 20 + r.next() * 8; x += (r.next() - 0.5) * 12; }
       else {
-        if (i > 14 && (Math.abs(x) > 100 || r.next() < 0.15)) dir = x > 100 ? -1 : x < -100 ? 1 : -dir;
-        x += dir * (13 + r.next() * 9); y += (r.next() - 0.5) * 10;
+        if (i > 13 && (Math.abs(x) > 95 || r.next() < 0.25)) dir = x > 95 ? -1 : x < -95 ? 1 : -dir;
+        x += dir * (16 + r.next() * 10); y += (r.next() - 0.5) * 12;
       }
       kick.push({ x: Math.round(x), y: Math.round(y) });
     }
-    return { tx: Math.round(150 + r.next() * 500), ty: Math.round(150 + r.next() * 150), kick };
+    return { tx: Math.round(200 + r.next() * 400), ty: Math.round(150 + r.next() * 150), amp: Math.round(90 + r.next() * 40), periodMs: Math.round(1800 + r.next() * 800), phase: r.next() * Math.PI * 2, kick };
   });
+}
+
+/** 과녁 위치. 연사 화면이 뜬 뒤 지난 시간 기준으로 좌우로 왕복한다. */
+export function targetAt(sp: Spray, tMs: number): Vec {
+  return { x: sp.tx + sp.amp * Math.sin((2 * Math.PI * tMs) / sp.periodMs + sp.phase), y: sp.ty };
 }
 
 export function isHit(dx: number, dy: number): boolean { return Math.hypot(dx, dy) <= TARGET_R; }

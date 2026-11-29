@@ -31,7 +31,7 @@ const game: GameModule = {
       const dt = Math.min(50, now - last); last = now; t += dt; // 멈칫한 프레임은 50ms까지만 흐른다
       for (const k of keys) { const [dx, dy] = KEYMAP[k]; px = Math.max(PLAYER_R, Math.min(W - PLAYER_R, px + dx * SPEED * dt / 1000)); py = Math.max(PLAYER_R, Math.min(H - PLAYER_R, py + dy * SPEED * dt / 1000)); }
       g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#ff4a3d';
+      g.fillStyle = '#d92d20';
       while (first < bullets.length && t - bullets[first].t > 9000) first++;
       for (let i = first; i < bullets.length && bullets[i].t <= t; i++) {
         if (gone.has(i)) continue;
@@ -40,7 +40,7 @@ const game: GameModule = {
         g.fillRect(Math.round(p.x - b.r), Math.round(p.y - b.r), Math.round(b.r * 2), Math.round(b.r * 2));
         if (t > safeUntil && hits(b, t, px, py, PLAYER_R)) { gone.add(i); lives--; safeUntil = t + INVULN_MS; sfx('bad'); wrap.classList.remove('is-hit'); void wrap.offsetWidth; wrap.classList.add('is-hit'); }
       }
-      if (t > safeUntil || Math.floor(t / 90) % 2) { g.fillStyle = '#4ed8ff'; g.fillRect(Math.round(px - PLAYER_R), Math.round(py - PLAYER_R), PLAYER_R * 2, PLAYER_R * 2); g.fillStyle = SCREEN; g.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6); }
+      if (t > safeUntil || Math.floor(t / 90) % 2) { g.fillStyle = '#1560d4'; g.fillRect(Math.round(px - PLAYER_R), Math.round(py - PLAYER_R), PLAYER_R * 2, PLAYER_R * 2); g.fillStyle = SCREEN; g.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6); }
       hud.innerHTML = `<span class="ag-life">${'♥'.repeat(Math.max(0, lives))}${'♡'.repeat(LIVES - Math.max(0, lives))}</span><span>TIME ${(Math.min(t, DURATION_MS) / 1000).toFixed(1)} / 60</span>`;
       if (lives <= 0 || t >= DURATION_MS) return finish();
       raf = requestAnimationFrame(tick);

@@ -28,8 +28,8 @@ const game: GameModule = {
       const dt = Math.min(50, now - last); last = now; t += dt;
       const dist = distanceAt(t), y = jumpY(t - jumpAt);
       g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#4d5480'; for (let x = -(dist % 40); x < W; x += 40) g.fillRect(Math.round(x), GROUND + 6, 20, 2);
-      g.fillStyle = '#f2f1e6'; g.fillRect(0, GROUND, W, 2);
+      g.fillStyle = '#c7ccd6'; for (let x = -(dist % 40); x < W; x += 40) g.fillRect(Math.round(x), GROUND + 6, 20, 2);
+      g.fillStyle = '#16181f'; g.fillRect(0, GROUND, W, 2);
       for (let i = next; i < course.length; i++) {
         const sx = PX + (distanceAt(course[i].t) - dist);
         if (sx > W + 40) break;
@@ -37,12 +37,12 @@ const game: GameModule = {
         if (state[i] === 0 && Math.abs(sx - PX) < (PW + HW) / 2) {
           if (!clears(y)) { state[i] = 2; lives--; sfx('bad'); wrap.classList.remove('is-hit'); void wrap.offsetWidth; wrap.classList.add('is-hit'); }
         } else if (state[i] === 0 && sx < PX - (PW + HW) / 2) { state[i] = 1; cleared++; sfx('ok'); }
-        g.fillStyle = state[i] === 2 ? '#6a2018' : '#ff4a3d';
+        g.fillStyle = state[i] === 2 ? '#e9a59e' : '#d92d20';
         g.fillRect(Math.round(sx - HW / 2), GROUND - HURDLE_H, HW, HURDLE_H); g.fillStyle = SCREEN; g.fillRect(Math.round(sx - HW / 2 + 4), GROUND - HURDLE_H + 8, HW - 8, HURDLE_H - 8);
       }
       const top = GROUND - PH - Math.round(y);
-      g.fillStyle = '#cfc8b6'; g.fillRect(PX - PW / 2, top, PW, PH);
-      g.fillStyle = '#ff4a3d'; g.fillRect(PX - PW / 2, top + 6, PW, 6);
+      g.fillStyle = '#a8a08c'; g.fillRect(PX - PW / 2, top, PW, PH);
+      g.fillStyle = '#d92d20'; g.fillRect(PX - PW / 2, top + 6, PW, 6);
       g.fillStyle = '#0b0b10'; g.fillRect(PX + 2, top + 16, 4, 4); g.fillRect(PX + 9, top + 16, 4, 4);
       hud.innerHTML = `<span class="ag-life">${'♥'.repeat(Math.max(0, lives))}${'♡'.repeat(LIVES - Math.max(0, lives))}</span><span>HURDLE ${cleared} / ${course.length} · ${Math.ceil(Math.max(0, DURATION_MS - t) / 1000)}초</span>`;
       if (lives <= 0 || t >= DURATION_MS) return finish();

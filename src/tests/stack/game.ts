@@ -5,7 +5,7 @@ import { makeFloors, blockX, drop, summarize, FLOORS, SPAN, BASE_W, MIN_W } from
 import '../dodge/game.css';
 
 const W = SPAN, H = 450, BH = 15, BASE_Y = H - 24;
-const COLORS = ['#ffd60a', '#4ed8ff', '#f2f1e6'];
+const COLORS = ['#e6a700', '#1560d4', '#5a5f6d'];
 
 const game: GameModule = {
   mount(stage, ctx) {
@@ -38,9 +38,9 @@ const game: GameModule = {
     function draw(now: number) {
       if (dead) return;
       g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#4d5480'; g.fillRect(0, BASE_Y + BH, W, 2);
-      tower.forEach((b, i) => { g.fillStyle = i === 0 ? '#9a99a6' : COLORS[i % COLORS.length]; g.fillRect(Math.round(b.x), BASE_Y - i * BH, Math.round(b.w), BH - 2); });
-      g.fillStyle = '#ff4a3d'; g.fillRect(Math.round(blockX(floors[floor], now - t0, w)), BASE_Y - tower.length * BH - 6, Math.round(w), BH - 2);
+      g.fillStyle = '#c7ccd6'; g.fillRect(0, BASE_Y + BH, W, 2);
+      tower.forEach((b, i) => { g.fillStyle = i === 0 ? '#8b909c' : COLORS[i % COLORS.length]; g.fillRect(Math.round(b.x), BASE_Y - i * BH, Math.round(b.w), BH - 2); });
+      g.fillStyle = '#d92d20'; g.fillRect(Math.round(blockX(floors[floor], now - t0, w)), BASE_Y - tower.length * BH - 6, Math.round(w), BH - 2);
       hud.innerHTML = `<span>FLOOR ${floor} / ${FLOORS}</span><span>${now < msgUntil ? msg : ''}</span>`;
       raf = requestAnimationFrame(draw);
     }

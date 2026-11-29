@@ -4,8 +4,8 @@
 .mm-cell{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;padding:0;cursor:pointer;touch-action:manipulation;position:relative;border-radius:0;color:var(--fg)}
 .mm-cell:nth-child(6n){border-right:0}.mm-cell:nth-last-child(-n+6){border-bottom:0}
 .mm-cell:disabled{cursor:default}
-.mm-grid[data-phase=pick] .mm-cell:hover{background:#39406a}
-.mm-cell.is-dot::after{content:"";position:absolute;inset:30%;background:var(--yellow)}
-.mm-cell.is-pick{background:#4d5480}
-.mm-cell.is-right{background:#1f6b3d}
-.mm-cell.is-wrong{background:#7a2a22}
+.mm-grid[data-phase=pick] .mm-cell:hover{background:#e4e7ee}
+.mm-cell.is-dot::after{content:"";position:absolute;inset:28%;background:var(--fg)}
+.mm-cell.is-pick{background:var(--yellow)}
+.mm-cell.is-right{background:#c2ead3}
+.mm-cell.is-wrong{background:#f6c9c4}

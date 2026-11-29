@@ -9,7 +9,7 @@ const FACE: Record<Mood, string[]> = {
   meh: ['ssssssssssssdd', 'seeessssseeedd', 'ssssssssssssdd', 'sssseeeeesssdd'],
   dizzy: ['sesesssssesesd', 'ssesssssssessd', 'sesesssssesesd', 'sssesesesessdd'],
 };
-const COLOR: Record<string, string> = { s: '#cfc8b6', w: '#f4f0e4', d: '#8f8979', r: '#ff3b30', e: '#0b0b10' };
+const COLOR: Record<string, string> = { s: '#b3ab97', w: '#d9d3c3', d: '#7c7564', r: '#d92d20', e: '#16181f' };
 
 export function spriteSvg(mood: Mood = 'hi', size = 84): string {
   const rows = [...BODY_TOP, ...FACE[mood].slice(0, 4), ...BODY_BOTTOM].map((r) => r.padEnd(14, '.').slice(0, 14));

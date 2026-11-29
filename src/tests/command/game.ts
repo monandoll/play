@@ -1,7 +1,7 @@
 import type { GameModule } from '../../lib/types';
 import { watchLeave, el } from '../../lib/game-util';
 import { sfx } from '../../lib/sfx';
-import { makeCommands, scoreCommand, summarize, COMMANDS, type Token } from './score';
+import { makeCommands, scoreCommand, summarize, COMMANDS, HIDE_FROM, STRIKES, type Token } from './score';
 import './game.css';
 
 const GLYPH: Record<Token, string> = { L: '←', U: '↑', R: '→', D: '↓', J: 'A', K: 'B', X: 'C' };
@@ -12,7 +12,7 @@ const game: GameModule = {
     const cmds = makeCommands(ctx.seed);
     const leave = watchLeave();
     const points: number[] = [];
-    let idx = -1, pos = 0, t0 = 0, open = false, dead = false, timer = 0, raf = 0;
+    let idx = -1, pos = 0, t0 = 0, open = false, dead = false, timer = 0, raf = 0, fails = 0;
     const started = performance.now();
 
     const wrap = el('div', 'cm');
@@ -29,13 +29,13 @@ const game: GameModule = {
 
     function next() {
       idx++;
-      if (idx >= COMMANDS) return finish();
-      pos = 0; open = false; wrap.dataset.cmd = String(idx); wrap.dataset.phase = 'ready';
-      hud.textContent = `COMMAND ${String(idx + 1).padStart(2, '0')} / ${COMMANDS}   OK ${String(points.filter((p) => p > 0).length).padStart(2, '0')}`;
+      if (idx >= COMMANDS || fails >= STRIKES) return finish();
+      pos = 0; delete wrap.dataset.hidden; open = false; wrap.dataset.cmd = String(idx); wrap.dataset.phase = 'ready';
+      hud.textContent = `COMMAND ${String(idx + 1).padStart(2, '0')} / ${COMMANDS}   OK ${String(points.filter((p) => p > 0).length).padStart(2, '0')}   MISS ${'✕'.repeat(fails)}${'·'.repeat(STRIKES - fails)}`;
       seq.replaceChildren(...cmds[idx].seq.map((t) => el('span', `cm-tok${'JKX'.includes(t) ? ' is-btn' : ''}`, GLYPH[t])));
-      status.textContent = '준비'; fill.style.width = '100%';
+      status.textContent = idx >= HIDE_FROM ? '외우세요. 곧 가려집니다' : '준비'; fill.style.width = '100%';
       timer = later(650, () => {
-        raf = requestAnimationFrame((now) => { t0 = now; open = true; wrap.dataset.phase = 'input'; status.textContent = '입력!'; loop(now); timer = later(cmds[idx].limitMs, () => end(false, cmds[idx].limitMs, '시간 초과')); });
+        raf = requestAnimationFrame((now) => { t0 = now; open = true; wrap.dataset.phase = 'input'; status.textContent = '입력!'; if (idx >= HIDE_FROM) wrap.dataset.hidden = '1'; loop(now); timer = later(cmds[idx].limitMs, () => end(false, cmds[idx].limitMs, '시간 초과')); });
       });
     }
     function loop(now: number) { if (dead || !open) return; fill.style.width = `${Math.max(0, 100 - ((now - t0) / cmds[idx].limitMs) * 100)}%`; raf = requestAnimationFrame(loop); }
@@ -47,7 +47,7 @@ const game: GameModule = {
     }
     function end(ok: boolean, used: number, why: string) {
       if (!open) return;
-      open = false; clearTimeout(timer); cancelAnimationFrame(raf); wrap.dataset.phase = 'done';
+      open = false; clearTimeout(timer); cancelAnimationFrame(raf); wrap.dataset.phase = 'done'; delete wrap.dataset.hidden; if (!ok) fails++;
       const p = scoreCommand(ok, used, cmds[idx].limitMs); points.push(p); sfx(ok ? 'ok' : 'bad');
       status.textContent = ok ? `성공 +${Math.round(p)} (${(used / 1000).toFixed(2)}초)` : `실패: ${why}`;
       timer = later(ok ? 550 : 900, next);
@@ -57,7 +57,7 @@ const game: GameModule = {
     function finish() {
       const s = summarize({ points, left: leave.left() });
       ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
-        stats: [{ label: '성공한 커맨드', value: `${s.success} / ${COMMANDS}` }, { label: '실패', value: `${COMMANDS - s.success}개` }] });
+        stats: [{ label: '성공한 커맨드', value: `${s.success} / ${COMMANDS}` }, { label: '실패', value: `${fails} / ${STRIKES}` }, { label: '도달', value: `${points.length}번째` }] });
     }
     next();
     return { destroy() { dead = true; open = false; clearTimeout(timer); cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); leave.stop(); wrap.remove(); } };
