@@ -1,0 +1,77 @@
+:root{--bg:#0e0f12;--surface:#17191e;--surface-2:#1f2228;--line:#2c3038;--text:#f2f0ea;--text-2:#a9adb6;--accent:#d4ff3a;--accent-ink:#141600;--hot:#ff6b4a;--cool:#6ab7ff;--r:10px;--w:720px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{line-height:1.25;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(28px,6.4vw,44px);font-weight:800}
+h2{font-size:21px;font-weight:700;margin-top:44px;margin-bottom:12px}
+h3{font-size:16px;font-weight:700;margin-top:20px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:1.2em}
+li{margin-bottom:6px}
+main{max-width:var(--w);margin:0 auto;padding:20px 16px 56px}
+.top{max-width:var(--w);margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.top nav{display:flex;gap:16px;color:var(--text-2)}
+.top nav a{text-decoration:none}
+.brand{font-weight:800;text-decoration:none;display:flex;align-items:center;gap:8px}
+.stone{width:16px;height:16px;background:var(--accent);clip-path:polygon(18% 8%,78% 0,100% 46%,82% 96%,26% 100%,0 52%);display:inline-block}
+.foot{max-width:var(--w);margin:0 auto;padding:24px 16px 40px;border-top:1px solid var(--line);color:var(--text-2);font-size:13px}
+.foot .biz{opacity:.7}
+.eyebrow{color:var(--accent);font-size:13px;font-weight:700;margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap}
+.eyebrow span+span{color:var(--text-2);font-weight:500}
+.lede{color:var(--text-2);font-size:17px;margin-top:12px}
+.crumbs{font-size:13px;color:var(--text-2);margin-bottom:14px}
+.crumbs a{text-decoration:none}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-weight:700;padding:12px 18px;border-radius:var(--r);cursor:pointer;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:var(--text-2);color:var(--text)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn.big{font-size:19px;padding:16px 28px;min-height:60px;width:100%}
+.btn[disabled]{opacity:.5;cursor:default}
+.stage{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-height:420px;display:flex;flex-direction:column;justify-content:center;padding:20px;position:relative;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage .note{color:var(--text-2);font-size:14px;text-align:center;margin-top:12px}
+.versus{border:1px solid var(--accent);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;font-size:15px}
+.versus b{color:var(--accent)}
+.result{text-align:center}
+.result .score{font-size:clamp(64px,18vw,104px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.result .score small{font-size:.28em;color:var(--text-2);font-weight:600;letter-spacing:0;margin-left:4px}
+.result .grade{font-size:22px;font-weight:800;color:var(--accent);margin-top:10px}
+.result .line{color:var(--text-2);margin-top:4px}
+.result .badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--text-2);margin-bottom:12px}
+.result .vs{margin:16px auto 0;padding:12px;border-radius:var(--r);background:var(--surface-2);font-weight:700;max-width:440px}
+.result .vs.win{color:var(--accent)}.result .vs.lose{color:var(--hot)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:18px 0}
+.stats div{background:var(--surface-2);border-radius:8px;padding:10px 8px}
+.stats dt{font-size:12px;color:var(--text-2)}
+.stats dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions .wide{grid-column:1/-1}
+.field{display:flex;gap:8px;margin-top:14px;align-items:center;text-align:left}
+.field label{font-size:13px;color:var(--text-2);flex:none}
+.field input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;padding:10px 12px;min-height:44px}
+.toast{min-height:22px;font-size:13px;color:var(--accent);margin-top:10px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));list-style:none;padding:0;margin:20px 0}
+.card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;height:100%}
+.card:hover{border-color:var(--accent);color:inherit}
+.card h3{margin:6px 0 6px;font-size:19px}
+.card p{color:var(--text-2);font-size:14px;margin:0}
+.card .meta{font-size:12px;color:var(--accent);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.chips a{display:block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;text-decoration:none}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-bottom:12px}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:8px 6px;vertical-align:top}
+th{color:var(--text-2);font-weight:600;font-size:13px}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 0;color:var(--text-2)}
+.next{margin-top:36px;display:block;border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none}
+.next small{color:var(--text-2);display:block}
+.next strong{font-size:18px}
+.adslot{display:none}
+code{background:var(--surface-2);padding:2px 6px;border-radius:4px;font-size:.9em;word-break:break-all}
+@media (max-width:420px){.actions{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

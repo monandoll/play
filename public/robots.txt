@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /play/obs/
+
+Sitemap: https://monandoll.github.io/play/sitemap-index.xml

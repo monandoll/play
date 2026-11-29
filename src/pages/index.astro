@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { TESTS } from '../tests/registry';
+import { CATEGORIES } from '../lib/categories';
+import { SITE_NAME, SITE_TAGLINE, url, absUrl } from '../lib/site';
+const cats = [...new Set(TESTS.map((t) => t.category))];
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: absUrl('/', Astro.site), inLanguage: 'ko' }];
+---
+<Base title={`${SITE_NAME} — ${SITE_TAGLINE}`} description="로그인 없이 30초면 끝나는 게이머용 테스트 모음. 끝나면 같은 문제로 붙는 도전 링크가 나와서, 스트리머와 시청자가 같은 조건으로 점수를 비교합니다." path="/" jsonld={jsonld}>
+  <p class="eyebrow"><span>로그인 없음</span><span>한 판 30~40초</span><span>같은 문제로 대결</span></p>
+  <h1>{SITE_TAGLINE}</h1>
+  <p class="lede">한 판 끝내면 도전 링크가 나옵니다. 그 링크로 들어온 사람은 똑같은 문제를 풀고, 내 점수와 바로 비교됩니다. 채팅창에 붙이면 시청자 전원이 같은 조건으로 붙습니다.</p>
+
+  <h2>테스트</h2>
+  <ul class="cards">
+    {TESTS.map((t) => <li><a class="card" href={url(`/t/${t.slug}/`)}><span class="meta">{CATEGORIES[t.category].name} · {t.duration}</span><h3>{t.title}</h3><p>{t.tagline}</p></a></li>)}
+  </ul>
+
+  <h2>분류</h2>
+  <ul class="chips">{cats.map((c) => <li><a href={url(`/c/${c}/`)}>{CATEGORIES[c].title}</a></li>)}</ul>
+
+  <h2>여기 점수가 다른 점</h2>
+  <ul>
+    <li><strong>같은 문제.</strong> 문제는 번호(시드)로 만듭니다. 도전 링크에는 그 번호가 들어 있어서 누가 풀어도 문제가 같습니다.</li>
+    <li><strong>첫 판 표시.</strong> 결과 화면과 이미지에 몇 번째 판인지 적힙니다. 연습하고 올린 기록인지 바로 보입니다.</li>
+    <li><strong>계산식 공개.</strong> 테스트마다 점수 계산 방식과 무효 조건을 페이지에 적어 둡니다.</li>
+    <li><strong>재미용.</strong> 실제 능력, 건강, 나이를 판정하지 않습니다.</li>
+  </ul>
+  <p><a href={url('/streamer/')}>방송에서 쓰는 법과 오버레이 만들기 →</a></p>
+</Base>

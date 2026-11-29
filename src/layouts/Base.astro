@@ -1,0 +1,48 @@
+---
+import { SITE_NAME, BRAND, BUSINESS_INFO, CONTACT, url, absUrl } from '../lib/site';
+import '../styles/global.css';
+interface Props { title: string; description: string; path: string; ogImage?: string; jsonld?: object[]; bare?: boolean; noindex?: boolean; }
+const { title, description, path, ogImage = '/og/default.png', jsonld = [], bare = false, noindex = false } = Astro.props;
+const canonical = absUrl(path, Astro.site);
+const og = absUrl(ogImage, Astro.site);
+---
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+{noindex && <meta name="robots" content="noindex">}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={SITE_NAME}>
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={og}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0f12">
+<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml">
+{jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+</head>
+<body class={bare ? 'bare' : ''}>
+{!bare && (
+<header class="top">
+  <a class="brand" href={url('/')}><span class="stone" aria-hidden="true"></span>{SITE_NAME}</a>
+  <nav aria-label="주요 메뉴"><a href={url('/')}>테스트 전체</a><a href={url('/streamer/')}>방송에서 쓰기</a></nav>
+</header>
+)}
+<main><slot /></main>
+{!bare && (
+<footer class="foot">
+  <p>{BRAND}이 만듭니다. 여기 점수는 재미용이며 실제 능력·건강·나이를 판정하지 않습니다.</p>
+  <p><a href={url('/about/')}>소개와 점수 원칙</a> · <a href={url('/privacy/')}>개인정보 안내</a> · 문의 {CONTACT}</p>
+  <p class="biz">{BUSINESS_INFO}</p>
+</footer>
+)}
+</body>
+</html>
