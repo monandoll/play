@@ -1,7 +1,7 @@
 /** 사이트 공통 설정. 개인화·운영 값은 여기 한 곳에. */
 export const SITE_NAME = '모난돌 플레이';
 export const BRAND = '모난돌';
-export const SITE_TAGLINE = '게이머가 방송에서 붙는 30초 테스트';
+export const SITE_TAGLINE = '게이머 체력장';
 export const BUSINESS_INFO = '{{사업자정보}}';
 export const CONTACT = '{{문의처}}';
 

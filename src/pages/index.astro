@@ -3,34 +3,68 @@ import Base from '../layouts/Base.astro';
 import { TESTS } from '../tests/registry';
 import { BUNDLES } from '../bundles/registry';
 import { CATEGORIES } from '../lib/categories';
-import { SITE_NAME, SITE_TAGLINE, url, absUrl } from '../lib/site';
+import { SITE_NAME, url, absUrl } from '../lib/site';
+import { mascotSvg } from '../lib/mascot';
 const cats = [...new Set(TESTS.map((t) => t.category))];
+const [main, ...rest] = BUNDLES;
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: absUrl('/', Astro.site), inLanguage: 'ko' }];
 ---
-<Base title={`${SITE_NAME} — ${SITE_TAGLINE}`} description="로그인 없이 30초면 끝나는 게이머용 테스트 모음. 사플 테스트, 반응속도 대결, 플릭 에임, FPS 피지컬 테스트. 끝나면 같은 문제로 붙는 도전 링크가 나옵니다." path="/" jsonld={jsonld}>
-  <p class="eyebrow"><span>로그인 없음</span><span>한 판 30~40초</span><span>같은 문제로 대결</span></p>
-  <h1>{SITE_TAGLINE}</h1>
-  <p class="lede">한 판 끝내면 도전 링크가 나옵니다. 그 링크로 들어온 사람은 똑같은 문제를 풀고, 내 점수와 바로 비교됩니다. 채팅창에 붙이면 시청자 전원이 같은 조건으로 붙습니다.</p>
+<Base title={`게이머 체력장 — 7종목 게임 피지컬 테스트 | ${SITE_NAME}`} description="귀, 반응, 에임, 판단, 기억, 타이밍을 재는 게이머 체력장. 사플 테스트, 반응속도 대결, 플릭·트래킹 에임 등 7종목. 로그인 없이 바로 시작하고, 끝나면 같은 문제로 붙는 도전 링크가 나옵니다." path="/" jsonld={jsonld}>
+  <section class="hero">
+    <div>
+      <p class="eyebrow"><span>입장료 없음</span><span>로그인 없음</span><span>종목당 30초</span></p>
+      <h1>게이머 <span class="hl">체력장</span></h1>
+      <p class="lede">달리기 대신 귀, 반응, 에임, 판단, 기억, 타이밍을 잽니다. 끝나면 점수와 게임 나이대가 찍힌 기록표가 나와요.</p>
+      <div class="cta">
+        <a class="btn primary big" href={url(`/d/${main.slug}/`)} data-hotkey=" ">체력장 시작 <kbd>SPACE</kbd></a>
+        <div class="row">
+          {rest.map((b) => <a class="btn mint" href={url(`/d/${b.slug}/`)}>{b.emoji} 빠른 측정 · {b.duration}</a>)}
+          <a class="btn" href={url('/me/')}>📒 내 기록</a>
+        </div>
+      </div>
+    </div>
+    <div class="who">
+      <p class="bubble">손 풀었어?<br>호루라기 분다!</p>
+      <Fragment set:html={mascotSvg('hi', 190)} />
+    </div>
+  </section>
 
-  <h2>묶음 진단</h2>
+  <h2>종목 {TESTS.length}개</h2>
   <ul class="cards">
-    {BUNDLES.map((b) => <li><a class="card feature" href={url(`/d/${b.slug}/`)}><span class="meta">{b.duration}{b.needs ? ' · ' + b.needs : ''}</span><h3>{b.title}</h3><p>{b.tagline}</p></a></li>)}
+    {TESTS.map((t, i) => <li><a class="card" href={url(`/t/${t.slug}/`)}><span class="emo" aria-hidden="true">{t.emoji}</span><span class="no">{i + 1}교시</span><h3>{t.title}</h3><p>{t.tagline}</p><span class="meta">{CATEGORIES[t.category].name} · {t.duration}</span></a></li>)}
   </ul>
 
-  <h2>테스트</h2>
+  <h2>묶음으로 재기</h2>
   <ul class="cards">
-    {TESTS.map((t) => <li><a class="card" href={url(`/t/${t.slug}/`)}><span class="meta">{CATEGORIES[t.category].name} · {t.duration}</span><h3>{t.title}</h3><p>{t.tagline}</p></a></li>)}
+    {BUNDLES.map((b) => <li><a class="card feature" href={url(`/d/${b.slug}/`)}><span class="emo" aria-hidden="true">{b.emoji}</span><h3>{b.title}</h3><p>{b.tagline}</p><span class="meta">{b.duration}{b.needs ? ' · ' + b.needs : ''}</span></a></li>)}
   </ul>
 
-  <h2>분류</h2>
-  <ul class="chips">{cats.map((c) => <li><a href={url(`/c/${c}/`)}>{CATEGORIES[c].title}</a></li>)}</ul>
+  <div class="panel">
+    <h2>친구랑 붙는 법</h2>
+    <ol>
+      <li>아무 종목이나 한 판 합니다.</li>
+      <li>결과 화면에서 <strong>도전 링크 복사</strong>를 누릅니다.</li>
+      <li>링크를 받은 사람은 <strong>문제까지 똑같은 판</strong>을 풀고, 끝나면 몇 점 차이인지 바로 나옵니다.</li>
+    </ol>
+    <p>방송에서는 채팅창에 링크를 올리면 시청자 전원이 스트리머와 같은 문제로 붙습니다. <a href={url('/streamer/')}>방송에서 쓰는 법과 오버레이 →</a></p>
 
-  <h2>여기 점수가 다른 점</h2>
-  <ul>
-    <li><strong>같은 문제.</strong> 문제는 번호로 만듭니다. 도전 링크에는 그 번호가 들어 있어서 누가 풀어도 문제가 같습니다.</li>
-    <li><strong>첫 판 표시.</strong> 결과 화면과 이미지에 몇 번째 판인지 적힙니다. 연습하고 올린 기록인지 바로 보입니다.</li>
-    <li><strong>계산식 공개.</strong> 테스트마다 점수 계산 방식과 무효 조건을 페이지에 적어 둡니다.</li>
-    <li><strong>재미용.</strong> 점수와 게임 나이대는 실제 능력, 건강, 나이를 판정하지 않습니다.</li>
-  </ul>
-  <p><a href={url('/streamer/')}>방송에서 쓰는 법과 오버레이 만들기 →</a></p>
+    <h2>여기 점수가 다른 점</h2>
+    <ul>
+      <li><strong>같은 문제.</strong> 문제는 번호로 만듭니다. 도전 링크에 그 번호가 들어 있어 누가 풀어도 문제가 같습니다.</li>
+      <li><strong>첫 판 표시.</strong> 기록표에 몇 번째 판인지 찍힙니다. 연습하고 올린 기록인지 바로 보입니다.</li>
+      <li><strong>계산식 공개.</strong> 종목마다 점수 계산 방식과 무효 조건을 페이지에 적어 둡니다.</li>
+      <li><strong>재미용.</strong> 점수와 게임 나이대는 실제 능력, 건강, 나이를 판정하지 않습니다.</li>
+    </ul>
+
+    <h2>분류</h2>
+    <ul class="chips">{cats.map((c) => <li><a href={url(`/c/${c}/`)}>{CATEGORIES[c].title}</a></li>)}</ul>
+  </div>
 </Base>
+<script>
+  // 스페이스바로 체력장 시작
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.repeat || (e.target as HTMLElement).closest('input,textarea,button,a')) return;
+    const a = document.querySelector<HTMLAnchorElement>('[data-hotkey]');
+    if (a) { e.preventDefault(); location.href = a.href; }
+  });
+</script>

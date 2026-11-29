@@ -8,6 +8,7 @@ import { track } from './events';
 import { drawCard } from './card';
 import { ageBand } from './age';
 import { combine } from '../bundles/combine';
+import { mascotSvg, moodFor } from './mascot';
 
 export interface Boot {
   id: string; title: string; maxScore: number; grades: Grade[];
@@ -49,6 +50,12 @@ export function boot(stage: HTMLElement): void {
     start.disabled = false;
     start.addEventListener('pointerdown', (e) => { input = e.pointerType === 'touch' ? 'touch' : 'mouse'; }, { once: true });
     start.addEventListener('click', () => play(), { once: true });
+    const onSpace = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat || !start.isConnected) return;
+      if ((e.target as HTMLElement).closest?.('input,textarea')) return;
+      e.preventDefault(); document.removeEventListener('keydown', onSpace); start.click();
+    };
+    document.addEventListener('keydown', onSpace);
   };
 
   function play() {
@@ -78,15 +85,15 @@ export function boot(stage: HTMLElement): void {
     const showBetween = (i: number) => {
       const last = done[done.length - 1];
       stage.innerHTML = `<div class="result" data-between><span class="badge">${i} / ${b.steps.length} 종목 끝</span>
-<p class="line">${esc(last.title)}</p><div class="score">${last.r.score}<small>/ 1000점</small></div>
+<p class="line">${esc(last.title)}</p><div class="score">${last.r.score}<small>/ 1000</small></div>
 <dl class="stats">${last.r.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('')}</dl>
-<div class="actions"><button class="btn primary wide big" data-next>다음 종목: ${esc(b.steps[i].title)}</button></div></div>`;
+<div class="actions"><button class="btn primary wide big" data-next>다음: ${esc(b.steps[i].title)}</button></div></div>`;
       $(stage, '[data-next]').addEventListener('click', () => { void run(i); }, { once: true });
     };
 
     const showInvalid = (r: GameResult, retry: () => void) => {
       ev('complete', { input, valid: false, score: 0, durationMs: Math.round(r.durationMs) });
-      stage.innerHTML = `<div class="result" data-invalid><p class="grade">이번 판은 기록하지 않았어요</p><p class="line">${esc(r.invalidReason ?? '기록을 잴 수 없었어요.')}</p><div class="actions"><button class="btn primary wide" data-retry>${multi ? '이 종목 다시 하기' : '다시 하기'}</button></div></div>`;
+      stage.innerHTML = `<div class="result" data-invalid>${mascotSvg('dizzy', 110)}<p class="grade"><span>이번 판은 무효!</span></p><p class="line">${esc(r.invalidReason ?? '기록을 잴 수 없었어요.')}</p><div class="actions"><button class="btn primary wide" data-retry>${multi ? '이 종목 다시 하기' : '다시 하기'}</button></div></div>`;
       $(stage, '[data-retry]').addEventListener('click', retry, { once: true });
     };
 
@@ -116,28 +123,33 @@ export function boot(stage: HTMLElement): void {
       vsText = d > 0 ? `${who}님을 ${d}점 차로 이겼다` : d < 0 ? `${who}님에게 ${-d}점 차로 졌다` : `${who}님과 동점`;
       vsHtml = `<p class="vs ${d > 0 ? 'win' : d < 0 ? 'lose' : ''}" data-vs>${esc(vsText)} (${challenge.score}점 대 ${x.score}점)</p>`;
     }
+    const first = store.get(`mnd_first_${b.id}`);
+    if (first === null) store.set(`mnd_first_${b.id}`, String(x.score));
+    if (x.score > Number(store.get(`mnd_best_${b.id}`) ?? -1)) store.set(`mnd_best_${b.id}`, String(x.score));
     stage.innerHTML = `<div class="result" data-result data-score="${x.score}">
 <span class="badge" data-attempt>${x.attempt === 1 ? '첫 판 기록' : x.attempt + '번째 판'} · ${input === 'touch' ? '터치' : '마우스'}</span>
-<div class="score">${x.score}<small>/ ${b.maxScore}점</small></div>
-<p class="age">게임 나이대 <b data-age>${esc(age)}</b></p>
-<p class="grade">${esc(headline)}</p><p class="line">${esc(line)}</p>${x.typeName ? `<p class="line">등급: ${esc(g.name)}</p>` : ''}${vsHtml}
+<div><div class="sheet"><div class="score"><span data-count>${x.score}</span><small>/ ${b.maxScore}</small></div>
+<p class="stamp"><span><small>게임 나이대</small><b data-age>${esc(age)}</b></span></p></div></div>
+<p class="grade"><span>${esc(headline)}</span></p>${x.typeName ? `<p class="line">등급 ${esc(g.name)}</p>` : ''}
+<div class="says">${mascotSvg(moodFor(x.score, b.maxScore), 84)}<p class="bubble">${esc(line)}</p></div>${vsHtml}
 <dl class="stats">${x.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('')}</dl>
 <div class="field"><label for="nick">닉네임</label><input id="nick" maxlength="12" autocomplete="off" placeholder="도전 링크에 표시돼요" value="${esc(store.get('mnd_nick') ?? '')}"></div>
 <div class="actions">
-<button class="btn primary wide" data-link>도전 링크 복사 — 같은 문제로 붙기</button>
-<button class="btn" data-save>결과 이미지 저장</button>
-<button class="btn" data-share>공유</button>
+<button class="btn primary wide" data-link>⚔️ 도전 링크 복사 — 같은 문제로 붙기</button>
+<button class="btn" data-save>🖼️ 기록표 저장</button>
+<button class="btn" data-share>📤 공유</button>
 <button class="btn" data-same>같은 문제 다시</button>
-<button class="btn" data-again>새 문제로 다시</button>
+<button class="btn mint" data-again>새 문제로 다시</button>
 </div><p class="toast" role="status" data-toast></p>
 <p class="fine">게임 나이대는 점수에 붙인 재미용 이름표예요. 실제 나이와는 관계없어요.</p></div>`;
+    countUp($<HTMLElement>(stage, '[data-count]'), x.score);
     const toast = (m: string) => { $(stage, '[data-toast]').textContent = m; };
     const nickEl = $<HTMLInputElement>(stage, '#nick');
     const nick = () => { const c = cleanNickname(nickEl.value); if (c.ok) store.set('mnd_nick', c.value); return c.ok ? c.value : undefined; };
     const link = () => `${b.pageUrl}?${buildChallengeQuery({ seed, score: x.score, nick: nick(), input, room: challenge?.room })}`;
     const text = () => `${b.title} ${x.score}점, 게임 나이대 ${age} (${headline}). 같은 문제로 붙어 보세요.`;
-    const card = () => drawCard({ site: b.siteName, siteUrl: b.siteUrl, title: b.title, score: x.score, maxScore: b.maxScore, grade: headline, age, line, stats: x.stats, nick: nick(), attempt: x.attempt, versus: vsText });
-    const toBlob = () => new Promise<Blob | null>((res) => card().toBlob(res, 'image/png'));
+    const card = async () => drawCard({ site: b.siteName, siteUrl: b.siteUrl, title: b.title, score: x.score, maxScore: b.maxScore, grade: headline, age, line, stats: x.stats, nick: nick(), attempt: x.attempt, versus: vsText });
+    const toBlob = async () => { const cv = await card(); return new Promise<Blob | null>((res) => cv.toBlob(res, 'image/png')); };
     nickEl.addEventListener('change', () => { if (nickEl.value.trim() && !cleanNickname(nickEl.value).ok) toast('이 닉네임은 쓸 수 없어요. 다른 걸로 적어 주세요.'); });
     $(stage, '[data-link]').addEventListener('click', async () => {
       const l = link(); stage.dataset.lastLink = l;
@@ -167,4 +179,16 @@ export function boot(stage: HTMLElement): void {
   }
 
   showIdle();
+}
+
+/** 점수가 0에서 올라가는 연출. 움직임 줄이기를 켠 사람에게는 바로 보여 준다. */
+function countUp(el: HTMLElement, to: number): void {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || to === 0) return;
+  const t0 = performance.now(), dur = 700;
+  const step = (now: number) => {
+    const k = Math.min(1, (now - t0) / dur);
+    el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3))));
+    if (k < 1 && el.isConnected) requestAnimationFrame(step);
+  };
+  el.textContent = '0'; requestAnimationFrame(step);
 }
