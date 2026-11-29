@@ -1,5 +1,5 @@
 import type { GameModule } from '../../lib/types';
-import { watchLeave, el, makeCanvas } from '../../lib/game-util';
+import { watchLeave, el, makeCanvas, SCREEN } from '../../lib/game-util';
 import { sfx } from '../../lib/sfx';
 import { makeFloors, blockX, drop, summarize, FLOORS, SPAN, BASE_W, MIN_W } from './score';
 import '../dodge/game.css';
@@ -37,8 +37,8 @@ const game: GameModule = {
 
     function draw(now: number) {
       if (dead) return;
-      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#34343f'; g.fillRect(0, BASE_Y + BH, W, 2);
+      g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#4d5480'; g.fillRect(0, BASE_Y + BH, W, 2);
       tower.forEach((b, i) => { g.fillStyle = i === 0 ? '#9a99a6' : COLORS[i % COLORS.length]; g.fillRect(Math.round(b.x), BASE_Y - i * BH, Math.round(b.w), BH - 2); });
       g.fillStyle = '#ff4a3d'; g.fillRect(Math.round(blockX(floors[floor], now - t0, w)), BASE_Y - tower.length * BH - 6, Math.round(w), BH - 2);
       hud.innerHTML = `<span>FLOOR ${floor} / ${FLOORS}</span><span>${now < msgUntil ? msg : ''}</span>`;

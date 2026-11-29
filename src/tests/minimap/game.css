@@ -1,11 +1,11 @@
 .mm{display:flex;flex-direction:column;align-items:center;gap:12px;font-family:var(--px)}
 .mm-status{margin:0;font-weight:700;text-align:center;min-height:1.7em}
-.mm-grid{display:grid;grid-template-columns:repeat(6,1fr);width:min(100%,340px);aspect-ratio:1;border:2px solid var(--fg);background:#000}
+.mm-grid{display:grid;grid-template-columns:repeat(6,1fr);width:min(100%,340px);aspect-ratio:1;border:2px solid var(--fg);background:var(--screen)}
 .mm-cell{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;padding:0;cursor:pointer;touch-action:manipulation;position:relative;border-radius:0;color:var(--fg)}
 .mm-cell:nth-child(6n){border-right:0}.mm-cell:nth-last-child(-n+6){border-bottom:0}
 .mm-cell:disabled{cursor:default}
-.mm-grid[data-phase=pick] .mm-cell:hover{background:#2a2a36}
+.mm-grid[data-phase=pick] .mm-cell:hover{background:#39406a}
 .mm-cell.is-dot::after{content:"";position:absolute;inset:30%;background:var(--yellow)}
-.mm-cell.is-pick{background:#3a3a48}
-.mm-cell.is-right{background:#0f4a26}
-.mm-cell.is-wrong{background:#5a100a}
+.mm-cell.is-pick{background:#4d5480}
+.mm-cell.is-right{background:#1f6b3d}
+.mm-cell.is-wrong{background:#7a2a22}

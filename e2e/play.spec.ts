@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { SEED, start, playSapl, playReaction, playFlick, playTrack, playIff, playMinimap, playTiming, playBlackout, playCooldown, playTeamfight, expectResult } from './helpers';
+import { SEED, start, playSapl, playReaction, playFlick, playTrack, playIff, playMinimap, playTiming, playBlackout, playCooldown, playTeamfight, playCommand, expectResult } from './helpers';
 
 test('사플 테스트 완주 → 점수·나이대 → 도전 링크 → 같은 문제로 비교', async ({ page }) => {
   await page.goto(`t/sapl/?s=${SEED}`);
@@ -193,4 +193,65 @@ test('탑 쌓기: 계속 누르면 언젠가 끝나고 결과가 나온다', asy
   const score = await expectResult(page);
   expect(score).toBeGreaterThanOrEqual(0); expect(score).toBeLessThanOrEqual(1000);
   await expect(page.locator('.slip-t')).toContainText('쌓은 층');
+});
+
+test('커맨드 입력: 12개를 틀리지 않고 넣는다', async ({ page }) => {
+  await page.goto(`t/command/?s=${SEED}`); await start(page); await playCommand(page, SEED);
+  expect(await expectResult(page)).toBeGreaterThan(850);
+  await expect(page.locator('.slip-t')).toContainText('12 / 12');
+});
+
+test('커맨드 입력: 틀린 키를 누르면 그 커맨드는 실패한다', async ({ page }) => {
+  const { makeCommands } = await import('../src/tests/command/score');
+  await page.goto(`t/command/?s=${SEED}`); await start(page);
+  await expect(page.locator('.cm[data-cmd="0"][data-phase="input"]')).toBeVisible({ timeout: 10_000 });
+  const first = makeCommands(SEED)[0].seq[0];
+  await page.keyboard.press(first === 'U' ? 'ArrowDown' : 'ArrowUp');
+  await expect(page.locator('.cm-status')).toContainText('실패');
+});
+
+test('반동 제어: 과녁에 대고 누르고만 있으면 첫 몇 발만 맞는다', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(`t/recoil/?s=${SEED}`); await start(page);
+  const wrap = page.locator('[data-field="recoil"]'), cv = wrap.locator('canvas');
+  await expect(cv).toBeVisible();
+  for (let s = 0; s < 5; s++) {
+    await expect(wrap).toHaveAttribute('data-spray', String(s), { timeout: 10_000 });
+    await page.waitForTimeout(900);
+    const box = (await cv.boundingBox())!, tx = Number(await wrap.getAttribute('data-tx')), ty = Number(await wrap.getAttribute('data-ty'));
+    const o = { clientX: box.x + (tx / 800) * box.width, clientY: box.y + (ty / 450) * box.height, bubbles: true, pointerId: 1 };
+    await cv.dispatchEvent('pointerdown', o);
+    await page.waitForTimeout(3300); // 30발
+  }
+  const score = await expectResult(page);
+  expect(score).toBeGreaterThan(20); expect(score).toBeLessThan(400); // 반동을 안 잡으면 낮게 나와야 한다
+  await expect(page.locator('.slip-t')).toContainText('150발');
+});
+
+test('무빙샷: 가만히 있어도 끝나고 결과가 나온다', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(`t/strafe/?s=${SEED}`); await start(page);
+  await expect(page.locator('[data-field="strafe"] canvas')).toBeVisible();
+  await expect(page.locator('[data-result]')).toBeVisible({ timeout: 70_000 });
+  expect(await expectResult(page)).toBe(0);
+  await expect(page.locator('.slip-t')).toContainText('잡은 표적');
+});
+
+test('무빙샷: 표적을 쏘면 점수가 오른다', async ({ page }) => {
+  test.setTimeout(120_000);
+  const { makeTargets } = await import('../src/tests/strafe/score');
+  await page.goto(`t/strafe/?s=${SEED}`); await start(page);
+  const cv = page.locator('[data-field="strafe"] canvas');
+  await expect(cv).toBeVisible();
+  await page.evaluate((ts) => new Promise<void>((done) => {
+    const t0 = performance.now(); let i = 0;
+    const step = () => {
+      const c = document.querySelector('[data-field="strafe"] canvas');
+      if (!c) return done();
+      if (i < ts.length && performance.now() - t0 >= ts[i].t + 500) { const r = c.getBoundingClientRect(); c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', clientX: r.left + (ts[i].x / 800) * r.width, clientY: r.top + (ts[i].y / 450) * r.height })); i++; }
+      requestAnimationFrame(step);
+    };
+    step();
+  }), makeTargets(SEED));
+  expect(await expectResult(page)).toBeGreaterThan(60); // 가만히 서 있어 일찍 죽더라도 몇 개는 잡는다
 });

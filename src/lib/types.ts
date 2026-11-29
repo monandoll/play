@@ -20,6 +20,8 @@ export interface TestConfig {
   tagline: string;
   duration: string;
   needs?: string;
+  /** 조작이 복잡한 어려운 게임. 목록에 HARD가 붙는다. */
+  hard?: boolean;
   maxScore: number;
   /** 서버 검증용: 정상 플레이의 최소·최대 소요 시간(ms) */
   minDurationMs: number;

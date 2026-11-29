@@ -11,7 +11,7 @@ const tests = TESTS.filter((t) => !only || only.includes(t.slug));
   {tests.map((t) => { const n = TESTS.indexOf(t) + 1; return (
     <li><a href={url(`/t/${t.slug}/`)} data-id={t.slug} data-key={n < 10 ? n : ''}>
       <span class="cur" aria-hidden="true">▶</span><span class="no">{String(n).padStart(2, '0')}</span>
-      <span class="nm">{t.title}</span><span class="hi">HI<b data-best>----</b></span>
+      <span class="nm">{t.title}{t.hard && <em class="hard">HARD</em>}</span><span class="hi">HI<b data-best>----</b></span>
       <span class="tg">{t.tagline}</span><span class="du">{t.duration}</span>
     </a></li>); })}
   {bundles && BUNDLES.map((b, i) => (

@@ -1,6 +1,6 @@
 .tf{display:flex;flex-direction:column;gap:10px;font-family:var(--px);width:100%;align-items:center}
 .tf.is-bad{animation:tf-bad .3s steps(3)}
-@keyframes tf-bad{from{background:#5a100a}to{background:transparent}}
+@keyframes tf-bad{from{background:#7a2a22}to{background:transparent}}
 .tf-hud{margin:0;display:flex;justify-content:space-between;width:100%;font-size:14px;color:var(--dim)}
 .tf-strike{color:var(--red);letter-spacing:4px}
 .tf-field{position:relative;width:100%;max-width:560px;aspect-ratio:16/10;border:2px solid var(--line)}

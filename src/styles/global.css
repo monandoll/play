@@ -1,7 +1,7 @@
-/* 오락실 화면. 색은 역할로만: 노랑=고른 것·주 버튼, 하늘=내 기록 값, 빨강=1UP·경고·표적, 초록=성공. 번짐·그라데이션·둥근 모서리 없음. */
+/* 오락실 화면(남색 바탕: 검정은 너무 어둡다는 피드백으로 밝혔다). 색은 역할로만: 노랑=고른 것·주 버튼, 하늘=내 기록 값, 빨강=1UP·경고·표적, 초록=성공. 번짐·그라데이션·둥근 모서리 없음. */
 @font-face{font-family:Galmuri11;src:url(/play/fonts/Galmuri11.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Galmuri11;src:url(/play/fonts/Galmuri11-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--bg:#0b0b10;--panel:#14141c;--line:#34343f;--fg:#f2f1e6;--dim:#9a99a6;--yellow:#ffd60a;--cyan:#4ed8ff;--red:#ff4a3d;--green:#3fdc74;
+:root{--bg:#262b47;--panel:#303657;--line:#4d5480;--screen:#1b2038;--fg:#f6f5ea;--dim:#b7bbd6;--yellow:#ffd60a;--cyan:#6fe0ff;--red:#ff6152;--green:#55e688;
 --px:Galmuri11,"DungGeunMo","Malgun Gothic",monospace;--sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;--w:860px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
@@ -68,6 +68,7 @@ kbd{font:400 11px/1 var(--px);border:1px solid currentColor;padding:3px 5px;colo
 .select .cur{color:transparent}
 .select .no{color:var(--dim)}
 .select .nm{font-weight:700;font-size:17px}
+.select .hard{font:400 11px/1 var(--px);color:var(--red);border:1px solid var(--red);padding:2px 4px;margin-left:8px;vertical-align:2px;font-style:normal}
 .select .tg{grid-column:3;font:400 13px/1.5 var(--sans);color:var(--dim)}
 .select .hi{grid-row:1;grid-column:4;justify-self:end;color:var(--dim);font-size:13px;white-space:nowrap}
 .select .hi b{color:var(--cyan);font-weight:400;font-size:17px;margin-left:8px;display:inline-block;min-width:2.6em;text-align:right}
@@ -80,10 +81,10 @@ kbd{font:400 11px/1 var(--px);border:1px solid currentColor;padding:3px 5px;colo
 .inline-list{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
 .doc{border-top:2px solid var(--line);margin-top:34px}
 .doc h2:first-child{margin-top:26px}
-.doc p,.doc li{color:#d6d5cc}
+.doc p,.doc li{color:#e3e2d8}
 .doc strong{color:var(--fg)}
 /* 게임 화면 */
-.stage{margin-top:18px;border:2px solid var(--fg);background:#000;min-height:440px;display:flex;flex-direction:column;justify-content:center;padding:22px;position:relative;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage{margin-top:18px;border:2px solid var(--fg);background:var(--screen);min-height:440px;display:flex;flex-direction:column;justify-content:center;padding:22px;position:relative;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .idle{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .idle .what{font:700 18px/1.6 var(--px);max-width:24em;margin:0}
 .idle .note{color:var(--dim);font:400 12px/1.6 var(--px);margin:0}
@@ -132,7 +133,7 @@ details p{margin:6px 0 0;color:var(--dim)}
 code{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;word-break:break-all}
 .field{display:flex;gap:10px;align-items:center;margin:10px 0}
 .field label{font:400 12px/1.4 var(--px);color:var(--dim);flex:none}
-.field input{flex:1;min-width:0;border:2px solid var(--line);background:#000;color:var(--fg);font:inherit;padding:9px 10px;border-radius:0;min-height:44px}
+.field input{flex:1;min-width:0;border:2px solid var(--line);background:var(--screen);color:var(--fg);font:inherit;padding:9px 10px;border-radius:0;min-height:44px}
 @media (max-width:640px){
   .hud,.foot,main{padding-left:14px;padding-right:14px}
   .hud{font-size:12px}.hud input{width:6.5em}

@@ -4,6 +4,7 @@ import { makeRounds as mapRounds } from '../src/tests/minimap/score';
 import { makeWaves } from '../src/tests/blackout/score';
 import { makeSkills } from '../src/tests/cooldown/score';
 import { makeRounds as fightRounds } from '../src/tests/teamfight/score';
+import { makeCommands } from '../src/tests/command/score';
 
 export const SEED = 4242;
 
@@ -158,5 +159,17 @@ export async function playTeamfight(page: Page, seed: number) {
   for (let k = 0; k < rounds.length; k++) {
     await expect(page.locator(`.tf[data-round="${k}"]:is([data-phase="show"],[data-phase="ask"])`)).toBeVisible({ timeout: 10_000 });
     await page.locator(`[data-answer="${rounds[k].ally > rounds[k].enemy ? 'fight' : 'retreat'}"]`).dispatchEvent('pointerdown');
+  }
+}
+
+/** 커맨드 입력: 시드로 커맨드를 알고 키보드로 넣는다. */
+export async function playCommand(page: Page, seed: number) {
+  const KEY: Record<string, string> = { L: 'ArrowLeft', U: 'ArrowUp', R: 'ArrowRight', D: 'ArrowDown', J: 'KeyJ', K: 'KeyK', X: 'KeyL' };
+  const cmds = makeCommands(seed);
+  for (let k = 0; k < cmds.length; k++) {
+    await expect(page.locator(`.cm[data-cmd="${k}"][data-phase="input"]`)).toBeVisible({ timeout: 10_000 });
+    // 터치 프로젝트에서도 같은 길로: 화면 패드를 누른다
+    for (const t of cmds[k].seq) await page.locator(`.cm-key[data-token="${t}"]`).dispatchEvent('pointerdown');
+    void KEY;
   }
 }

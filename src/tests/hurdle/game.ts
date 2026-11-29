@@ -1,5 +1,5 @@
 import type { GameModule } from '../../lib/types';
-import { watchLeave, el, makeCanvas } from '../../lib/game-util';
+import { watchLeave, el, makeCanvas, SCREEN } from '../../lib/game-util';
 import { sfx } from '../../lib/sfx';
 import { makeCourse, distanceAt, jumpY, clears, summarize, DURATION_MS, HURDLE_H, LIVES } from './score';
 import '../dodge/game.css';
@@ -27,8 +27,8 @@ const game: GameModule = {
       if (dead) return;
       const dt = Math.min(50, now - last); last = now; t += dt;
       const dist = distanceAt(t), y = jumpY(t - jumpAt);
-      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#34343f'; for (let x = -(dist % 40); x < W; x += 40) g.fillRect(Math.round(x), GROUND + 6, 20, 2);
+      g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#4d5480'; for (let x = -(dist % 40); x < W; x += 40) g.fillRect(Math.round(x), GROUND + 6, 20, 2);
       g.fillStyle = '#f2f1e6'; g.fillRect(0, GROUND, W, 2);
       for (let i = next; i < course.length; i++) {
         const sx = PX + (distanceAt(course[i].t) - dist);
@@ -38,7 +38,7 @@ const game: GameModule = {
           if (!clears(y)) { state[i] = 2; lives--; sfx('bad'); wrap.classList.remove('is-hit'); void wrap.offsetWidth; wrap.classList.add('is-hit'); }
         } else if (state[i] === 0 && sx < PX - (PW + HW) / 2) { state[i] = 1; cleared++; sfx('ok'); }
         g.fillStyle = state[i] === 2 ? '#6a2018' : '#ff4a3d';
-        g.fillRect(Math.round(sx - HW / 2), GROUND - HURDLE_H, HW, HURDLE_H); g.fillStyle = '#000'; g.fillRect(Math.round(sx - HW / 2 + 4), GROUND - HURDLE_H + 8, HW - 8, HURDLE_H - 8);
+        g.fillRect(Math.round(sx - HW / 2), GROUND - HURDLE_H, HW, HURDLE_H); g.fillStyle = SCREEN; g.fillRect(Math.round(sx - HW / 2 + 4), GROUND - HURDLE_H + 8, HW - 8, HURDLE_H - 8);
       }
       const top = GROUND - PH - Math.round(y);
       g.fillStyle = '#cfc8b6'; g.fillRect(PX - PW / 2, top, PW, PH);

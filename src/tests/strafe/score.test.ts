@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { makeTargets, makeBullets, hitTarget, summarize, TARGETS, DURATION_MS, TARGET_R, W, H, MAX_SCORE } from './score';
 
 describe('무빙샷 점수', () => {
-  it('표적 30개가 1.5초마다, 2초 동안 떠 있다', () => {
+  it('표적 30개가 1.4초마다, 2초 동안 떠 있다', () => {
     const t = makeTargets(3);
     expect(t).toHaveLength(TARGETS);
-    t.forEach((x, i) => { expect(x.t).toBe(1000 + i * 1450); expect(x.lifeMs).toBe(2000); expect(x.x).toBeGreaterThanOrEqual(60); expect(x.x).toBeLessThanOrEqual(W - 60); expect(x.y).toBeGreaterThanOrEqual(50); expect(x.y).toBeLessThanOrEqual(H - 50); });
+    t.forEach((x, i) => { expect(x.t).toBe(1000 + i * 1400); expect(x.lifeMs).toBe(2000); expect(x.x).toBeGreaterThanOrEqual(60); expect(x.x).toBeLessThanOrEqual(W - 60); expect(x.y).toBeGreaterThanOrEqual(50); expect(x.y).toBeLessThanOrEqual(H - 50); });
     expect(t[TARGETS - 1].t + 2000).toBeLessThanOrEqual(DURATION_MS);
   });
   it('연달아 뜨는 표적은 서로 멀다', () => {

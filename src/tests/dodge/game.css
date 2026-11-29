@@ -1,7 +1,7 @@
 /* 캔버스 게임 공통(탄막·허들·탑): 접두어 ag */
 .ag{display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--px);width:100%}
 .ag.is-hit{animation:ag-hit .3s steps(3)}
-@keyframes ag-hit{from{background:#5a100a}to{background:transparent}}
+@keyframes ag-hit{from{background:#7a2a22}to{background:transparent}}
 .ag-hud{margin:0;display:flex;justify-content:space-between;width:100%;max-width:800px;font-size:14px;color:var(--dim);min-height:1.6em}
 .ag-hud span:last-child{color:var(--fg)}
 .ag-life{color:var(--red);letter-spacing:2px}

@@ -2,7 +2,7 @@ import type { GameStat } from './types';
 
 export interface CardData { site: string; siteUrl: string; title: string; score: number; maxScore: number; grade: string; rank: string; age: string; line: string; stats: GameStat[]; nick?: string; attempt: number; versus?: string; }
 
-const BG = '#0b0b10', FG = '#f2f1e6', DIM = '#9a99a6', YELLOW = '#ffd60a', CYAN = '#4ed8ff', RED = '#ff4a3d', LINE = '#34343f';
+const BG = '#262b47', FG = '#f6f5ea', DIM = '#b7bbd6', YELLOW = '#ffd60a', CYAN = '#6fe0ff', RED = '#ff6152', LINE = '#4d5480';
 const PX = 'Galmuri11,"Malgun Gothic",monospace';
 
 /** 결과 이미지(1200x630). 화면의 결과 화면과 같은 구성. 사이트 주소를 항상 넣는다. */
