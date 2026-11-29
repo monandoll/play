@@ -1,61 +1,49 @@
 ---
 import Base from '../layouts/Base.astro';
-import Sheet from '../components/Sheet.astro';
+import Select from '../components/Select.astro';
 import { TESTS } from '../tests/registry';
 import { BUNDLES } from '../bundles/registry';
 import { CATEGORIES } from '../lib/categories';
 import { SITE_NAME, url, absUrl } from '../lib/site';
-import { stampSvg } from '../lib/mascot';
+import { spriteSvg } from '../lib/mascot';
 const cats = [...new Set(TESTS.map((t) => t.category))];
 const main = BUNDLES[0];
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: absUrl('/', Astro.site), inLanguage: 'ko' }];
 ---
 <Base title={`게이머 체력장 — 7종목 게임 피지컬 테스트 | ${SITE_NAME}`} description="귀, 반응, 에임, 판단, 기억, 타이밍을 재는 게이머 체력장. 사플 테스트, 반응속도 대결, 플릭·트래킹 에임 등 7종목. 로그인 없이 바로 시작하고, 끝나면 같은 문제로 붙는 도전 링크가 나옵니다." path="/" jsonld={jsonld}>
-  <p class="form-no"><span>서식 제7호 · 참가비 없음 · 로그인 없음</span></p>
-  <h1>게이머 체력장 기록부</h1>
-  <hr class="title-rule">
-  <dl class="fields">
-    <div><dt><label for="who">이름</label></dt><dd><input id="who" maxlength="12" autocomplete="off" placeholder="적어 두면 도전 링크에 표시"></dd></div>
-    <div><dt>측정일</dt><dd><span class="pen" data-today></span></dd></div>
-    <div><dt>종목</dt><dd>{TESTS.length}개 · 종목당 약 30초</dd></div>
-  </dl>
-  <div class="seal" aria-hidden="true" set:html={stampSvg('hi', 112, '체력장 접수')} />
-
-  <Sheet />
-
-  <div class="start">
-    <a class="btn primary big" href={url(`/d/${main.slug}/`)}>전 종목 측정 시작</a>
-    <span class="hint"><kbd>SPACE</kbd> 전 종목 · <kbd>1</kbd>~<kbd>{TESTS.length}</kbd> 종목 하나만</span>
+  <div class="title">
+    <Fragment set:html={spriteSvg('hi', 84)} />
+    <div>
+      <h1>게이머 체력장</h1>
+      <p class="sub">{TESTS.length} STAGES · 종목당 약 30초 · 로그인 없음</p>
+    </div>
   </div>
-  <div class="notes">
-    <p>※ 달리기 대신 귀, 반응, 에임, 판단, 기억, 타이밍을 잽니다.</p>
-    <p>※ 끝나면 점수와 게임 나이대가 적힌 기록표가 나옵니다. 재미용이며 실제 능력·나이와는 관계없습니다.</p>
-    <p>※ 내 최고 기록은 이 브라우저에만 적힙니다. <a href={url('/me/')}>첫 판 기록까지 보기</a></p>
+  <p class="press"><a href={url(`/d/${main.slug}/`)}><span class="blink"><span class="on-key">PRESS SPACE</span><span class="on-touch">TAP HERE</span></span> — 전 종목 시작</a></p>
+
+  <Select />
+  <p class="keys on-key">↑↓ 고르기 · ENTER 시작 · 1~{TESTS.length} 종목 바로 가기 · SPACE 전 종목</p>
+
+  <div class="doc">
+    <h2>HOW TO PLAY</h2>
+    <p>달리기 대신 귀, 반응, 에임, 판단, 기억, 타이밍을 잽니다. 종목을 하나 고르거나 전 종목을 이어서 하면, 끝날 때 등급(S~E)과 점수, 게임 나이대가 나옵니다.</p>
+
+    <h2>VS — 친구랑 붙는 법</h2>
+    <ol>
+      <li>아무 종목이나 한 판 합니다.</li>
+      <li>결과 화면에서 <strong>도전 링크 복사</strong>를 누릅니다.</li>
+      <li>링크를 받은 사람은 문제까지 똑같은 판을 풀고, 끝나면 몇 점 차이인지 바로 나옵니다.</li>
+    </ol>
+    <p>방송에서는 채팅창에 링크를 올리면 시청자 전원이 스트리머와 같은 문제로 붙습니다. <a href={url('/streamer/')}>방송에서 쓰는 법과 오버레이</a></p>
+
+    <h2>점수 규칙</h2>
+    <ul>
+      <li><strong>같은 문제.</strong> 문제는 번호로 만듭니다. 도전 링크에 그 번호가 들어 있어 누가 풀어도 문제가 같습니다.</li>
+      <li><strong>첫 판 표시.</strong> 결과에 몇 번째 판인지 찍힙니다. 연습하고 올린 기록인지 바로 보입니다.</li>
+      <li><strong>계산식 공개.</strong> 종목마다 점수 계산 방식과 무효 조건을 적어 둡니다.</li>
+      <li><strong>재미용.</strong> 점수와 게임 나이대는 실제 능력, 건강, 나이를 판정하지 않습니다.</li>
+    </ul>
+
+    <h2>분류별로 보기</h2>
+    <ul class="inline-list">{cats.map((c) => <li><a href={url(`/c/${c}/`)}>{CATEGORIES[c].title}</a></li>)}<li><a href={url('/me/')}>내 기록</a></li></ul>
   </div>
-
-  <h2>친구랑 붙는 법</h2>
-  <ol>
-    <li>아무 종목이나 한 판 합니다.</li>
-    <li>결과표에서 <strong>도전 링크 복사</strong>를 누릅니다.</li>
-    <li>링크를 받은 사람은 문제까지 똑같은 판을 풀고, 끝나면 몇 점 차이인지 바로 나옵니다.</li>
-  </ol>
-  <p>방송에서는 채팅창에 링크를 올리면 시청자 전원이 스트리머와 같은 문제로 붙습니다. <a href={url('/streamer/')}>방송에서 쓰는 법과 오버레이</a></p>
-
-  <h2>이 기록부의 점수</h2>
-  <ul>
-    <li><strong>같은 문제.</strong> 문제는 번호로 만듭니다. 도전 링크에 그 번호가 들어 있어 누가 풀어도 문제가 같습니다.</li>
-    <li><strong>첫 판 표시.</strong> 기록표에 몇 번째 판인지 찍힙니다. 연습하고 올린 기록인지 바로 보입니다.</li>
-    <li><strong>계산식 공개.</strong> 종목마다 점수 계산 방식과 무효 조건을 적어 둡니다.</li>
-  </ul>
-
-  <h2>분류별로 보기</h2>
-  <ul class="inline-list">{cats.map((c) => <li><a href={url(`/c/${c}/`)}>{CATEGORIES[c].title}</a></li>)}</ul>
 </Base>
-<script>
-  import { cleanNickname } from '../lib/nickname';
-  const who = document.getElementById('who') as HTMLInputElement;
-  try { who.value = localStorage.getItem('mnd_nick') ?? ''; } catch { /* 저장소가 막힌 경우 */ }
-  who.addEventListener('change', () => { const c = cleanNickname(who.value); try { c.ok ? localStorage.setItem('mnd_nick', c.value) : localStorage.removeItem('mnd_nick'); } catch { /* 무시 */ } who.value = c.ok ? c.value : ''; });
-  const d = new Date(); const el = document.querySelector('[data-today]');
-  if (el) el.textContent = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
-</script>

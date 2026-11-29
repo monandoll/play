@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Sheet from '../../components/Sheet.astro';
+import Select from '../../components/Select.astro';
 import { TESTS } from '../../tests/registry';
 import { BUNDLES } from '../../bundles/registry';
 import { CATEGORIES } from '../../lib/categories';
@@ -14,14 +14,15 @@ const others = [...new Set(TESTS.map((t) => t.category))].filter((c) => c !== id
 const bundles = BUNDLES.filter((b) => list.some((t) => b.tests.includes(t.slug)));
 ---
 <Base title={`${cat.title} | ${SITE_NAME}`} description={cat.description} path={`/c/${id}/`}>
-  <p class="form-no"><span><a href={url('/')}>기록부</a> › 분류</span><span>{list.length}종목</span></p>
+  <p class="path"><span><a href={url('/')}>GAME SELECT</a> › 분류</span><span>{list.length} STAGES</span></p>
   <h1>{cat.title}</h1>
-  <hr class="title-rule">
   <p class="lede">{cat.intro}</p>
-  <Sheet only={list.map((t) => t.slug)} bundles={false} />
+  <Select only={list.map((t) => t.slug)} bundles={false} />
+  <div class="doc">
   <h2>이 분류의 테스트가 재는 것</h2>
   <table><thead><tr><th>테스트</th><th>재는 것</th><th>최고점</th></tr></thead>
     <tbody>{list.map((t) => <tr><td><a href={url(`/t/${t.slug}/`)}>{t.title}</a></td><td>{t.scoring[0]}</td><td class="num">{t.maxScore}점</td></tr>)}</tbody></table>
   {bundles.length > 0 && <><h2>이 테스트가 들어간 묶음</h2><ul class="inline-list">{bundles.map((b) => <li><a href={url(`/d/${b.slug}/`)}>{b.title}</a> ({b.duration})</li>)}</ul></>}
   {others.length > 0 && <><h2>다른 분류</h2><ul class="inline-list">{others.map((c) => <li><a href={url(`/c/${c}/`)}>{CATEGORIES[c].title}</a></li>)}</ul></>}
+  </div>
 </Base>

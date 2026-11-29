@@ -6,9 +6,8 @@ import { SITE_NAME, url } from '../../lib/site';
 const rows = [...BUNDLES.map((b) => ({ id: b.slug, title: b.title, href: `/d/${b.slug}/`, max: b.maxScore })), ...TESTS.map((t) => ({ id: t.slug, title: t.title, href: `/t/${t.slug}/`, max: t.maxScore }))];
 ---
 <Base title={`내 기록 — 첫 판과 최고 기록 | ${SITE_NAME}`} description="이 브라우저에 저장된 내 체력장 기록. 종목별 첫 판 점수, 최고 점수, 게임 나이대, 시도 횟수를 봅니다. 서버로 보내지 않습니다." path="/me/">
-  <p class="form-no"><span><a href={url('/')}>기록부</a> › 내 기록</span><span>이 브라우저에만 저장</span></p>
+  <p class="path"><span><a href={url('/')}>GAME SELECT</a> › 내 기록</span><span>이 브라우저에만 저장</span></p>
   <h1>내 기록</h1>
-  <hr class="title-rule">
   <p class="lede">이 브라우저에만 저장된 기록이에요. 서버로 보내지 않고, 다른 기기에서는 보이지 않습니다.</p>
   <h2>종목별 기록</h2>
     <table id="me">

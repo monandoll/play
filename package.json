@@ -15,6 +15,7 @@
     "@astrojs/sitemap": "^3.7.6",
     "@playwright/test": "^1.65.1",
     "astro": "^7.4.13",
+    "galmuri": "^2.40.3",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

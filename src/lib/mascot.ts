@@ -1,27 +1,30 @@
-/** 돌쌤 확인 도장. 한 가지 색(도장 빨강) 선으로만 그린다. */
+/** 돌쌤 스프라이트. 14×14 픽셀을 손으로 찍었다. s=돌, w=밝은 면, d=그늘, r=머리띠, e=눈·입, .=빈칸 */
 export type Mood = 'hi' | 'wow' | 'meh' | 'dizzy';
 
-const FACE: Record<Mood, string> = {
-  hi: '<circle cx="42" cy="51" r="2.6" fill="currentColor"/><circle cx="58" cy="51" r="2.6" fill="currentColor"/><path d="M44 59q6 5 12 0"/>',
-  wow: '<path d="M40 51l7-3M60 51l-7-3"/><circle cx="50" cy="60" r="3.4"/>',
-  meh: '<path d="M40 51h6M54 51h6M45 60h10"/>',
-  dizzy: '<path d="M40 48l5 5M45 48l-5 5M55 48l5 5M60 48l-5 5M44 61q3-3.5 6 0t6 0"/>',
+const BODY_TOP = ['....ssssss....', '..sswwwsssss..', '.sswwsssssssd.', 'rrrrrrrrrrrrrr', '.rrrrrrrrrrrrr', 'ssssssssssssdd'];
+const BODY_BOTTOM = ['ssssssssssssdd', '.sssssssssssd.', '.ssssssssssdd.', '..ssssssdddd..', '....sddddd....'];
+const FACE: Record<Mood, string[]> = {
+  hi: ['sseessssseesdd', 'ssssssssssssdd', 'sssesssssessdd', 'sssseeeeesssdd'],
+  wow: ['seeessssseeedd', 'seeessssseeedd', 'ssssssssssssdd', 'ssssseeesssssd'],
+  meh: ['ssssssssssssdd', 'seeessssseeedd', 'ssssssssssssdd', 'sssseeeeesssdd'],
+  dizzy: ['sesesssssesesd', 'ssesssssssessd', 'sesesssssesesd', 'sssesesesessdd'],
 };
+const COLOR: Record<string, string> = { s: '#cfc8b6', w: '#f4f0e4', d: '#8f8979', r: '#ff3b30', e: '#0b0b10' };
 
-export const STAMP_TEXT: Record<Mood, string> = { wow: '참 잘했어요', hi: '잘했어요', meh: '노력 요함', dizzy: '재측정 권장' };
-
-/** 둥근 도장: 위에 문구, 가운데 돌쌤 얼굴. */
-export function stampSvg(mood: Mood = 'hi', size = 120, text = STAMP_TEXT[mood]): string {
-  return `<svg class="stamp-svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="돌쌤 도장: ${text}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="50" cy="50" r="46" stroke-width="3.4"/><circle cx="50" cy="50" r="40" stroke-width="1.2"/>
-<path d="M38 40l13-5 11 7 2.5 13-6 11-15 2-9.5-8-1.5-12z"/>${FACE[mood]}
-<path id="arc" d="M17 50a33 33 0 0 1 66 0" stroke="none"/>
-<text font-size="11" font-weight="800" fill="currentColor" stroke="none" letter-spacing="1" text-anchor="middle" font-family="'Nanum Myeongjo','Noto Serif KR',serif"><textPath href="#arc" startOffset="50%">${text}</textPath></text>
-<text x="50" y="84" font-size="8" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="2" font-family="'Nanum Myeongjo','Noto Serif KR',serif">돌쌤 확인</text>
-</svg>`;
+export function spriteSvg(mood: Mood = 'hi', size = 84): string {
+  const rows = [...BODY_TOP, ...FACE[mood].slice(0, 4), ...BODY_BOTTOM].map((r) => r.padEnd(14, '.').slice(0, 14));
+  let rects = '';
+  rows.forEach((row, y) => { for (let x = 0; x < 14; ) { const c = row[x]; let n = 1; while (x + n < 14 && row[x + n] === c) n++; if (c !== '.') rects += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${COLOR[c]}"/>`; x += n; } });
+  return `<svg class="sprite" viewBox="0 0 14 ${rows.length}" width="${size}" height="${Math.round((size * rows.length) / 14)}" shape-rendering="crispEdges" role="img" aria-label="돌쌤">${rects}</svg>`;
 }
 
 export function moodFor(score: number, max: number): Mood {
   const r = max ? score / max : 0;
   return r >= 0.8 ? 'wow' : r >= 0.55 ? 'hi' : r >= 0.3 ? 'meh' : 'dizzy';
+}
+
+/** 오락실식 등급 글자. 등급표의 6단계 경계와 같다. */
+export function rankLetter(score: number, max: number): string {
+  const r = max ? score / max : 0;
+  return r >= 0.9 ? 'S' : r >= 0.75 ? 'A' : r >= 0.6 ? 'B' : r >= 0.45 ? 'C' : r >= 0.3 ? 'D' : 'E';
 }

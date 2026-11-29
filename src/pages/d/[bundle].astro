@@ -7,6 +7,6 @@ const { b } = Astro.props;
 const tests = b.tests.map((s) => getTest(s)!);
 const first = TESTS[0];
 ---
-<PlayPage c={b} path={`/d/${b.slug}/`} label={`종합 · ${tests.length}종목`} steps={tests.map((t) => ({ slug: t.slug, title: t.title }))} crumb={{ name: '전체 종목', href: '/' }}
+<PlayPage c={b} path={`/d/${b.slug}/`} label={`${tests.length} STAGES`} steps={tests.map((t) => ({ slug: t.slug, title: t.title }))} crumb={{ name: '전체 종목', href: '/' }}
   related={tests.map((t) => ({ href: `/t/${t.slug}/`, title: t.title, note: `${t.tagline} (${t.duration})` }))}
   next={{ href: `/t/${first.slug}/`, title: first.title, tagline: first.tagline }} />

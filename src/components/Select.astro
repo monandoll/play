@@ -1,0 +1,38 @@
+---
+/** 게임 선택 목록: 종목이 행이고 내 최고 점수가 오른쪽에 뜬다. ↑↓로 고르고 ENTER, 숫자 키로 바로 간다. */
+import { TESTS } from '../tests/registry';
+import { BUNDLES } from '../bundles/registry';
+import { url } from '../lib/site';
+interface Props { only?: string[]; bundles?: boolean; }
+const { only, bundles = true } = Astro.props;
+const tests = TESTS.filter((t) => !only || only.includes(t.slug));
+---
+<ol class="select" data-select>
+  {tests.map((t) => { const n = TESTS.indexOf(t) + 1; return (
+    <li><a href={url(`/t/${t.slug}/`)} data-id={t.slug} data-key={n}>
+      <span class="cur" aria-hidden="true">▶</span><span class="no">{String(n).padStart(2, '0')}</span>
+      <span class="nm">{t.title}</span><span class="hi">HI<b data-best>----</b></span>
+      <span class="tg">{t.tagline}</span><span class="du">{t.duration}</span>
+    </a></li>); })}
+  {bundles && BUNDLES.map((b, i) => (
+    <li class={i === 0 ? 'first-sum' : ''}><a href={url(`/d/${b.slug}/`)} data-id={b.slug} data-key={i === 0 ? ' ' : ''}>
+      <span class="cur" aria-hidden="true">▶</span><span class="no">{i === 0 ? 'ALL' : 'MIX'}</span>
+      <span class="nm">{b.title}</span><span class="hi">HI<b data-best>----</b></span>
+      <span class="tg">{b.tagline}</span><span class="du">{b.duration}</span>
+    </a></li>))}
+</ol>
+<script>
+  const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const rows = [...document.querySelectorAll<HTMLAnchorElement>('[data-select] a')];
+  rows.forEach((a) => { const best = get(`mnd_best_${a.dataset.id}`); if (best) a.querySelector('[data-best]')!.textContent = best.padStart(4, '0'); });
+  let cur = -1;
+  const move = (i: number) => { cur = (i + rows.length) % rows.length; rows.forEach((a, k) => a.classList.toggle('is-cur', k === cur)); rows[cur].scrollIntoView({ block: 'nearest' }); };
+  document.addEventListener('keydown', (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !rows.length || document.querySelector('#stage')) return;
+    if ((e.target as HTMLElement).closest('input,textarea,button')) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(cur + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(cur < 0 ? rows.length - 1 : cur - 1); }
+    else if (e.key === 'Enter' && cur >= 0) { e.preventDefault(); location.href = rows[cur].href; }
+    else { const a = rows.find((r) => r.dataset.key === e.key); if (a) { e.preventDefault(); location.href = a.href; } }
+  });
+</script>

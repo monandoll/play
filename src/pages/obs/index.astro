@@ -19,23 +19,23 @@ const siteUrl = absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$
 </Base>
 <style is:global>
   html,body.bare{background:transparent!important}
-  body.bare main{max-width:none;padding:0;margin:0;position:fixed;inset:0;background:transparent;border:0}
-  .ov{position:absolute;left:4vw;bottom:6vh;background:var(--sheet);border:.15vw solid var(--ink);padding:1.4vw 2vw 1.2vw;min-width:27vw;color:var(--ink)}
+  body.bare main{max-width:none;padding:0;margin:0;position:fixed;inset:0;background:transparent}
+  .ov{position:absolute;left:4vw;bottom:6vh;background:#0b0b10;border:.2vw solid var(--fg);padding:1.2vw 1.8vw;min-width:27vw;color:var(--fg);font-family:var(--px)}
   .ov p{margin:0}
-  .ov-top{font:800 1.5vw/1.4 var(--serif);border-bottom:.3vw double var(--ink);padding-bottom:.5vw}
+  .ov-top{font-size:1.4vw;font-weight:700;color:var(--yellow);border-bottom:.2vw solid var(--fg);padding-bottom:.5vw}
   .ov-top .stone{display:none}
-  .ov-nick{font:700 1.1vw/1.4 var(--serif);color:var(--ink-2);margin-top:.7vw!important}
-  .ov-score{font:7.4vw/.95 var(--hand);color:var(--pen)}
-  .ov-score small{font:500 1.2vw var(--sans);color:var(--ink-2);margin-left:.4em}
-  .ov-age{font-size:1.3vw;border-top:1px solid var(--hair);padding-top:.5vw}.ov-age b{font:400 2.2vw/1 var(--hand);color:var(--pen)}
-  .ov-cta{font-size:1.3vw;margin-top:.6vw!important;padding-top:.6vw;border-top:.12vw solid var(--ink)}
-  .ov-cta b{background:var(--hl)}
-  .ov-url{font:700 1.05vw var(--serif);color:var(--ink-2)}
-  .ov-empty{position:absolute;left:4vw;bottom:6vh;background:var(--sheet);border:1px solid var(--ink);padding:16px 20px;max-width:520px}
+  .ov-nick{font-size:1.2vw;color:var(--cyan);margin-top:.7vw!important}
+  .ov-score{font-size:6.4vw;font-weight:700;line-height:1.1}
+  .ov-score small{font-size:1.2vw;font-weight:400;color:var(--dim);margin-left:.5em}
+  .ov-age{font-size:1.3vw;color:var(--dim)}.ov-age b{color:var(--cyan);font-size:1.7vw}
+  .ov-cta{font-size:1.3vw;margin-top:.7vw!important;padding-top:.6vw;border-top:.12vw solid var(--line)}
+  .ov-cta b{color:var(--yellow)}
+  .ov-url{font-size:1.05vw;color:var(--dim)}
+  .ov-empty{position:absolute;left:4vw;bottom:6vh;background:#0b0b10;border:2px solid var(--fg);padding:16px 20px;max-width:520px}
   @media (orientation:portrait){
-    .ov{left:6vw;right:6vw;bottom:8vh;padding:4vw 5vw;border-width:.4vw}
-    .ov-top{font-size:4vw}.ov-nick,.ov-cta,.ov-age{font-size:3.2vw}.ov-age b{font-size:5.6vw}
-    .ov-score{font-size:22vw}.ov-score small{font-size:3vw}.ov-url{font-size:2.8vw}
+    .ov{left:6vw;right:6vw;bottom:8vh;padding:4vw 5vw;border-width:.5vw}
+    .ov-top{font-size:4vw}.ov-nick,.ov-cta,.ov-age{font-size:3.2vw}.ov-age b{font-size:4.6vw}
+    .ov-score{font-size:19vw}.ov-score small{font-size:3vw}.ov-url{font-size:2.8vw}
   }
 </style>
 <script>

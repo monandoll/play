@@ -12,4 +12,4 @@ const bundle = BUNDLES.find((b) => b.tests.includes(t.slug));
 // 마지막 종목의 "다음"은 묶음으로 보낸다
 const next = last && bundle ? { href: `/d/${bundle.slug}/`, title: bundle.title, tagline: bundle.tagline } : n ? { href: `/t/${n.slug}/`, title: n.title, tagline: n.tagline } : undefined;
 ---
-<PlayPage c={t} path={`/t/${t.slug}/`} label={`${no}교시`} steps={[{ slug: t.slug, title: t.title }]} crumb={{ name: CATEGORIES[t.category].title, href: `/c/${t.category}/` }} next={next} />
+<PlayPage c={t} path={`/t/${t.slug}/`} label={`STAGE ${no}`} steps={[{ slug: t.slug, title: t.title }]} crumb={{ name: CATEGORIES[t.category].title, href: `/c/${t.category}/` }} next={next} />
