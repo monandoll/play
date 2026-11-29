@@ -1,11 +1,12 @@
-# 순위 API. 아직 배포하지 않았다. 절차: docs/leaderboard-server.md
-name = "monandol-play-rank"
+# 모난돌 플레이 서버(접속 기록·대시보드·순위). 절차: docs/server.md
+name = "monandol-play"
 main = "index.ts"
 compatibility_date = "2026-10-01"
+workers_dev = true
 
 [vars]
 ALLOW_ORIGIN = "https://monandoll.github.io"
-# SALT는 비밀값: npx wrangler secret put SALT
+# 비밀값(SALT, ADMIN_TOKEN)은 여기에 적지 않는다: npx wrangler secret put <이름>
 
 [[d1_databases]]
 binding = "DB"

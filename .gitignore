@@ -10,3 +10,7 @@ playwright-report/
 
 # 연락처가 들어 있는 사본은 올리지 않는다
 docs/marketing/private/
+
+# 로컬 서버 비밀값, 관리자 토큰
+worker/.dev.vars
+.admin-token

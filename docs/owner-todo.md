@@ -15,5 +15,5 @@
 | 9 | (끝) 사업자 없이 운영하기로 결정(2026-11-30). 사업자 표기를 지웠고 문의처는 저장소 문의 게시판으로 연결했다. 다른 문의처(전용 메일 등)를 원하면 알려 준다 | — |
 | 10 | 스트리머 제안을 메일로 보낼지 정한다. 광고성 메일은 전송자 명칭·전화번호·주소 표시 의무가 있어, 사업자 없이 보내려면 개인 연락처를 적어야 한다. 보내지 않고 검색 유입만 볼 수도 있다 | [marketing/rules-check.md](marketing/rules-check.md) |
 | 10-1 | 광고(애드센스 등)로 수익을 낼 생각이 생기면 그때 사업자·세금 문제를 세무 쪽에 확인한다 | 지금은 광고가 없어 해당 없음 |
-| 11 | 순위 서버·이벤트 수집을 켤지(Cloudflare 계정) | [leaderboard-server.md](leaderboard-server.md) |
+| 11 | 접속 기록 서버를 켤지 승인한다(Cloudflare에 Worker와 D1을 만들고 방문 기록 수집을 시작). 켜면 관리자 대시보드 `/admin/`이 채워진다 | [server.md](server.md) |
 | 12 | 12월 6일, 13일, 27일에 Search Console 수치 기록 | [measurement-log.md](measurement-log.md) |

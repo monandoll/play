@@ -14,19 +14,20 @@ const rows = [...BUNDLES.map((b) => ({ id: b.slug, title: b.title, href: `/d/${b
       <thead><tr><th>종목</th><th>첫 판</th><th>최고</th><th>게임 나이대</th><th>횟수</th></tr></thead>
       <tbody>{rows.map((r) => <tr data-id={r.id} data-max={r.max}><td><a href={url(r.href)}>{r.title}</a></td><td class="num" data-first>—</td><td class="num" data-best>—</td><td data-age>—</td><td class="num" data-n>0</td></tr>)}</tbody>
     </table>
+    <p>기록은 서명과 함께 저장됩니다. 저장된 값을 직접 고치면 그 기록은 없는 것으로 처리됩니다.</p>
     <p>첫 판 기록은 처음 완주했을 때의 점수이고 바뀌지 않습니다. 게임 나이대는 최고 기록 기준의 재미용 이름표입니다.</p>
     <p><button class="btn" id="wipe" type="button">기록 지우기</button> <span class="toast" id="msg" role="status"></span></p>
   <noscript><p>기록은 자바스크립트가 켜져 있어야 보입니다.</p></noscript>
 </Base>
 <script>
   import { ageBand } from '../../lib/age';
-  const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  import { readRecord } from '../../lib/records';
   const fill = () => document.querySelectorAll<HTMLTableRowElement>('#me tbody tr').forEach((tr) => {
-    const id = tr.dataset.id!, max = Number(tr.dataset.max), first = get(`mnd_first_${id}`), best = get(`mnd_best_${id}`);
-    tr.querySelector('[data-first]')!.textContent = first ? `${first}점` : '—';
-    tr.querySelector('[data-best]')!.textContent = best ? `${best}점` : '—';
-    tr.querySelector('[data-age]')!.textContent = best ? ageBand(Number(best), max) : '—';
-    tr.querySelector('[data-n]')!.textContent = get(`mnd_n_${id}`) ?? '0';
+    const id = tr.dataset.id!, max = Number(tr.dataset.max), first = readRecord(id, 'first'), best = readRecord(id, 'best');
+    tr.querySelector('[data-first]')!.textContent = first !== null ? `${first}점` : '—';
+    tr.querySelector('[data-best]')!.textContent = best !== null ? `${best}점` : '—';
+    tr.querySelector('[data-age]')!.textContent = best !== null ? ageBand(best, max) : '—';
+    tr.querySelector('[data-n]')!.textContent = String(readRecord(id, 'n') ?? 0);
   });
   fill();
   document.getElementById('wipe')!.addEventListener('click', () => {

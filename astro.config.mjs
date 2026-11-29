@@ -10,5 +10,5 @@ export default defineConfig({
   base: BASE,
   trailingSlash: 'always',
   build: { inlineStylesheets: 'always' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/obs/') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/obs/') && !page.includes('/admin/') })],
 });

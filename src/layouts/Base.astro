@@ -30,7 +30,7 @@ const og = absUrl(ogImage, Astro.site);
 <link rel="preload" href={url('/fonts/Galmuri11.woff2')} as="font" type="font/woff2" crossorigin>
 {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
 </head>
-<body class={bare ? 'bare' : ''}>
+<body class={bare ? 'bare' : ''} data-page={path === '/' ? 'home' : 'page'}>
 {!bare && (
 <header class="hud">
   <div><span class="k">1UP</span><label><span class="visually">이름</span><input id="who" maxlength="12" autocomplete="off" placeholder="이름 입력" aria-label="이름"></label></div>
@@ -49,6 +49,10 @@ const og = absUrl(ogImage, Astro.site);
 {!bare && <script>
   import { cleanNickname } from '../lib/nickname';
   import { sfx, sfxEnabled, setSfx } from '../lib/sfx';
+  import { readHiScore } from '../lib/records';
+  import { classifySource } from '../lib/source';
+  import { track } from '../lib/events';
+  import { EVENTS_ENDPOINT } from '../lib/site';
   // 상단 줄: 이름은 도전 링크와 기록 이미지에 쓰이고, HI-SCORE는 이 브라우저의 최고 점수다.
   const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
   const who = document.getElementById('who') as HTMLInputElement | null;
@@ -67,7 +71,9 @@ const og = absUrl(ogImage, Astro.site);
   }, true);
   document.addEventListener('keydown', (e) => { if (!e.repeat && (e.key === 'Enter' || e.key === ' ' || e.key.startsWith('Arrow') || /^[0-9]$/.test(e.key)) && !document.querySelector('[data-game]')) sfx('click'); }, true);
   const hi = document.querySelector('[data-hi]');
-  if (hi) { let best = 0; try { for (const k of Object.keys(localStorage)) if (k.startsWith('mnd_best_')) best = Math.max(best, Number(localStorage.getItem(k)) || 0); } catch { /* 무시 */ } hi.textContent = String(best).padStart(4, '0'); }
+  if (hi) hi.textContent = String(readHiScore()).padStart(4, '0');
+  // 게임 페이지가 아닌 곳의 방문도 센다(게임 페이지는 셸이 따로 보낸다)
+  if (!document.getElementById('stage')) { const s = classifySource(location.href, document.referrer); track('visit', { slug: document.body.dataset.page === 'home' ? 'home' : 'page', source: s.kind, sourceDetail: s.detail }, EVENTS_ENDPOINT); }
 </script>}
 </body>
 </html>

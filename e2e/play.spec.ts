@@ -64,6 +64,29 @@ test('FPS 피지컬 테스트: 3종목 이어서 → 종합 점수·유형', asy
   await expect(page.locator('.slip-t')).toContainText('사플 테스트');
 });
 
+test('점수를 고친 도전 링크는 기록을 버린다', async ({ page }) => {
+  const { buildChallengeQuery } = await import('../src/lib/challenge');
+  const good = buildChallengeQuery({ seed: 31, score: 640, nick: 'tester', input: 'mouse' }, 'flick');
+  await page.goto('t/flick/?' + good);
+  await expect(page.locator('[data-versus]')).toContainText('640점');
+  await page.goto('t/flick/?' + good.replace('p=640', 'p=999'));
+  await expect(page.locator('[data-versus]')).toContainText('확인할 수 없어');
+  await expect(page.locator('[data-versus]')).not.toContainText('999');
+  await page.goto('t/flick/?s=31&p=999&n=tester'); // 서명이 아예 없는 링크
+  await expect(page.locator('[data-versus]')).toContainText('확인할 수 없어');
+});
+
+test('저장된 최고 기록을 손으로 고치면 없는 것으로 친다', async ({ page }) => {
+  const { packRecord } = await import('../src/lib/records');
+  await page.goto('');
+  await page.evaluate((good) => { localStorage.setItem('mnd_best_sapl', good); localStorage.setItem('mnd_best_flick', '1000'); localStorage.setItem('mnd_best_track', good.replace('725', '999')); }, packRecord('sapl', 'best', 725));
+  await page.reload();
+  await expect(page.locator('[data-select] a[data-id="sapl"] [data-best]')).toHaveText('0725');
+  await expect(page.locator('[data-select] a[data-id="flick"] [data-best]')).toHaveText('----');
+  await expect(page.locator('[data-select] a[data-id="track"] [data-best]')).toHaveText('----');
+  await expect(page.locator('[data-hi]')).toHaveText('0725');
+});
+
 test('깨진 도전 링크는 무시하고 새 문제로 시작', async ({ page }) => {
   await page.goto('t/sapl/?s=abc&p=99999');
   await expect(page.locator('[data-start]')).toBeEnabled({ timeout: 20_000 }); // 긴 테스트와 같이 돌 때 스크립트 로드가 늦을 수 있다

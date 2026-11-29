@@ -1,18 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SITE_NAME, BRAND, CONTACT_URL, CONTACT_LABEL, url } from '../../lib/site';
+import { SITE_NAME, BRAND, CONTACT_URL, CONTACT_LABEL, API_BASE, url } from '../../lib/site';
 ---
 <Base title={`개인정보 안내 | ${SITE_NAME}`} description={`${SITE_NAME}는 로그인이 없고 개인 식별 정보를 서버에 저장하지 않습니다. 브라우저에 저장하는 값과 도전 링크에 들어가는 값을 안내합니다.`} path="/privacy/">
   <p class="path"><span><a href={url('/')}>GAME SELECT</a> › 개인정보 안내</span><span></span></p>
   <h1>개인정보 안내</h1>
-  <p class="lede">로그인이 없고, 이름·메일·전화번호를 받지 않습니다. 점수와 기록은 내 브라우저에만 남고, 이 사이트가 따로 모으는 방문자 정보는 없습니다.</p>
+  <p class="lede">로그인이 없고, 이름·메일·전화번호를 받지 않습니다. 점수 기록은 내 브라우저에 남습니다. 이 사이트가 서버로 보내는 것이 있으면 아래 "서버로 보내는 것"에 전부 적습니다.</p>
 
   <h2>내 브라우저에만 저장하는 것</h2>
   <table><thead><tr><th>값</th><th>쓰는 곳</th></tr></thead><tbody>
     <tr><td>닉네임(직접 적은 경우)</td><td>다음에 다시 적지 않도록 기억</td></tr>
     <tr><td>효과음 켬/끔</td><td>SOUND 스위치 상태 기억</td></tr>
     <tr><td>종목별 시도 횟수, 첫 판 점수, 최고 점수</td><td>"첫 판 기록" 표시와 내 기록 페이지</td></tr>
-    <tr><td>사용 기록(방문·시작·완료·공유 시각, 점수, 입력 방식, 유입 종류)</td><td>최근 200건만 보관. 서버로 보내지 않음</td></tr>
+    <tr><td>사용 기록(방문·시작·완료·공유 시각, 점수, 입력 방식, 유입 종류)</td><td>최근 200건만 보관</td></tr>
   </tbody></table>
   <p>브라우저의 사이트 데이터 삭제로 모두 지울 수 있습니다. 쿠키는 쓰지 않습니다.</p>
 
@@ -25,6 +25,21 @@ import { SITE_NAME, BRAND, CONTACT_URL, CONTACT_LABEL, url } from '../../lib/sit
   <h2>유입 종류</h2>
   <p>어디서 들어왔는지는 "검색/도전 링크/다른 사이트/직접" 정도로만 구분합니다. 검색어와 이전 페이지의 전체 주소는 기록하지 않습니다.</p>
 
+  {API_BASE ? (<>
+  <h2>서버로 보내는 것</h2>
+  <p>어떤 게임이 얼마나 쓰이는지 보기 위해 아래 기록을 운영 서버로 보냅니다.</p>
+  <table><thead><tr><th>보내는 것</th><th>예</th></tr></thead><tbody>
+    <tr><td>한 일</td><td>방문, 시작, 완료, 공유</td></tr>
+    <tr><td>어느 게임인지, 점수, 입력 방식</td><td>사플 테스트, 725점, 마우스</td></tr>
+    <tr><td>어디서 왔는지(종류와 사이트 이름까지만)</td><td>검색·구글, 방송 플랫폼·치지직, 도전 링크</td></tr>
+    <tr><td>공유할 때 직접 적은 닉네임</td><td>닉네임을 비우면 보내지 않음</td></tr>
+  </tbody></table>
+  <p>서버는 여기에 접속 국가, 기기 종류(모바일/PC), 하루 단위 방문자 구분값을 붙입니다. 구분값은 날짜가 바뀌면 이어지지 않습니다.</p>
+  <p><strong>저장하지 않는 것:</strong> IP 주소, 쿠키, 기기 식별자, 검색어, 이전 페이지의 전체 주소, 이름·메일·전화번호.</p>
+  </>) : (<>
+  <h2>서버로 보내는 것</h2>
+  <p>지금은 없습니다. 접속 기록을 모으기 시작하면 무엇을 보내는지 이 자리에 먼저 적겠습니다.</p>
+  </>)}
   <h2>바뀌면</h2>
   <p>순위표나 광고가 생기면 무엇이 서버로 가는지 이 페이지에 먼저 적겠습니다.</p>
 

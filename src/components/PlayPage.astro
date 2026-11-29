@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE_NAME, url, absUrl, ADS } from '../lib/site';
+import { SITE_NAME, url, absUrl, ADS, EVENTS_ENDPOINT } from '../lib/site';
 import { AGE_BANDS } from '../lib/age';
 import type { TestConfig, BundleConfig } from '../lib/types';
 import type { Boot } from '../lib/shell';
@@ -13,7 +13,7 @@ const { c, path, steps, crumb, next, related = [], label } = Astro.props;
 const pageUrl = absUrl(path, Astro.site);
 const boot: Boot = {
   id: c.slug, title: c.title, maxScore: c.maxScore, grades: c.grades, steps, types: 'types' in c ? c.types : undefined,
-  pageUrl, siteName: SITE_NAME, siteUrl: absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$/, ''), eventsEndpoint: '',
+  pageUrl, siteName: SITE_NAME, siteUrl: absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$/, ''), eventsEndpoint: EVENTS_ENDPOINT,
 };
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },

@@ -78,6 +78,12 @@
 
 자세한 내용은 `docs/adding-a-test.md`.
 
+## 조작 방지와 접속 기록
+
+- 도전 링크와 저장 기록에는 서명이 붙는다(`src/lib/sign.ts`, `challenge.ts`, `records.ts`). 기록을 읽을 때는 `localStorage`를 직접 읽지 말고 `readRecord`를 쓴다. 손쉬운 조작만 막는 수준이라는 점을 숨기지 않는다.
+- 접속 기록은 `worker/`의 서버로 간다(`docs/server.md`). 보낼 수 있는 칸은 `events.ts`의 허용 목록뿐이다. IP·쿠키·식별자를 넣지 않는다. 수집 항목을 바꾸면 개인정보 안내 페이지를 먼저 고친다.
+- 관리자 토큰과 서버 비밀값을 저장소·채팅·로그에 적지 않는다.
+
 ## 검색 등록
 
 - Google Search Console: `https://monandoll.github.io/play/` 속성, 소유 확인은 `public/googlebe03aa419ece2a7f.html`. 이 파일을 지우지 않는다.

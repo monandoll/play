@@ -45,7 +45,7 @@ const siteUrl = absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$
   const items = JSON.parse(ov.dataset.items!);
   const q = new URLSearchParams(location.search);
   const it = items[q.get('t') ?? ''];
-  const c = it ? parseChallenge(q, it.maxScore) : null;
+  const c = it ? parseChallenge(q, it.maxScore, q.get('t') ?? '') : null;
   if (it && c && c.score !== undefined) {
     const set = (k: string, v: string) => { ov.querySelector(`[data-${k}]`)!.textContent = v; };
     set('title', it.title); set('nick', (c.nick ?? '스트리머') + ' 기록'); set('score', String(c.score));

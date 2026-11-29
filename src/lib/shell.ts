@@ -10,6 +10,7 @@ import { ageBand } from './age';
 import { combine } from '../bundles/combine';
 import { spriteSvg, moodFor, rankLetter } from './mascot';
 import { sfx } from './sfx';
+import { readRecord, writeRecord } from './records';
 
 export interface Boot {
   id: string; title: string; maxScore: number; grades: Grade[];
@@ -29,7 +30,7 @@ const store = {
 export function boot(stage: HTMLElement): void {
   const b: Boot = JSON.parse(stage.dataset.boot!);
   const multi = b.steps.length > 1;
-  const challenge: Challenge | null = parseChallenge(new URLSearchParams(location.search), b.maxScore);
+  const challenge: Challenge | null = parseChallenge(new URLSearchParams(location.search), b.maxScore, b.id);
   const src = classifySource(location.href, document.referrer);
   const base = { slug: b.id, source: src.kind, sourceDetail: src.detail };
   const ev = (name: Parameters<typeof track>[0], props: Parameters<typeof track>[1] = {}) => track(name, { ...base, ...props }, b.eventsEndpoint);
@@ -46,7 +47,8 @@ export function boot(stage: HTMLElement): void {
     if (v && challenge?.score !== undefined) {
       v.hidden = false;
       v.innerHTML = `<b>${esc(challenge.nick ?? '상대')}</b> 님 기록 <b>${challenge.score}점</b>. 같은 문제로 붙습니다.`;
-    } else if (v && challenge) { v.hidden = false; v.textContent = '공유받은 문제로 시작합니다.'; }
+    } else if (v && challenge?.tampered) { v.hidden = false; v.textContent = '이 링크의 기록은 확인할 수 없어 버렸습니다(고쳐졌거나 예전 링크). 문제는 같은 것으로 시작합니다.'; v.dataset.tampered = '1'; }
+    else if (v && challenge) { v.hidden = false; v.textContent = '공유받은 문제로 시작합니다.'; }
     const start = $<HTMLButtonElement>(stage, '[data-start]');
     start.disabled = false;
     start.addEventListener('pointerdown', (e) => { input = e.pointerType === 'touch' ? 'touch' : 'mouse'; }, { once: true });
@@ -60,8 +62,8 @@ export function boot(stage: HTMLElement): void {
   };
 
   function play() {
-    const attempt = Number(store.get(`mnd_n_${b.id}`) || '0') + 1;
-    store.set(`mnd_n_${b.id}`, String(attempt));
+    const attempt = (readRecord(b.id, 'n') ?? 0) + 1;
+    writeRecord(b.id, 'n', attempt);
     ev('start', { input });
     stage.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
     const done: { slug: string; title: string; r: GameResult }[] = [];
@@ -131,9 +133,8 @@ export function boot(stage: HTMLElement): void {
       vsText = d > 0 ? `${who}님을 ${d}점 차로 이겼다` : d < 0 ? `${who}님에게 ${-d}점 차로 졌다` : `${who}님과 동점`;
       vsHtml = `<p class="vs ${d > 0 ? 'win' : d < 0 ? 'lose' : ''}" data-vs>${esc(vsText)} (${challenge.score}점 대 ${x.score}점)</p>`;
     }
-    const first = store.get(`mnd_first_${b.id}`);
-    if (first === null) store.set(`mnd_first_${b.id}`, String(x.score));
-    if (x.score > Number(store.get(`mnd_best_${b.id}`) ?? -1)) store.set(`mnd_best_${b.id}`, String(x.score));
+    if (readRecord(b.id, 'first') === null) writeRecord(b.id, 'first', x.score);
+    if (x.score > (readRecord(b.id, 'best') ?? -1)) writeRecord(b.id, 'best', x.score);
     const mood = moodFor(x.score, b.maxScore);
     sfx(x.score >= b.maxScore * 0.45 ? 'clear' : 'bad');
     stage.innerHTML = `<div class="result" data-result data-score="${x.score}">
@@ -156,7 +157,7 @@ ${x.stats.map((s) => `<tr><th>${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`
     const toast = (m: string) => { $(stage, '[data-toast]').textContent = m; };
     const nickEl = $<HTMLInputElement>(stage, '#nick');
     const nick = () => { const c = cleanNickname(nickEl.value); if (c.ok) store.set('mnd_nick', c.value); return c.ok ? c.value : undefined; };
-    const link = () => `${b.pageUrl}?${buildChallengeQuery({ seed, score: x.score, nick: nick(), input, room: challenge?.room })}`;
+    const link = () => `${b.pageUrl}?${buildChallengeQuery({ seed, score: x.score, nick: nick(), input, room: challenge?.room }, b.id)}`;
     const text = () => `${b.title} ${x.score}점, 게임 나이대 ${age} (${headline}). 같은 문제로 붙어 보세요.`;
     const card = async () => drawCard({ site: b.siteName, siteUrl: b.siteUrl, title: b.title, score: x.score, maxScore: b.maxScore, grade: headline, rank: rankLetter(x.score, b.maxScore), age, line, stats: x.stats, nick: nick(), attempt: x.attempt, versus: vsText });
     const toBlob = async () => { const cv = await card(); return new Promise<Blob | null>((res) => cv.toBlob(res, 'image/png')); };
@@ -165,13 +166,13 @@ ${x.stats.map((s) => `<tr><th>${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`
       const l = link(); stage.dataset.lastLink = l;
       try { await navigator.clipboard.writeText(l); toast('도전 링크를 복사했어요. 채팅창이나 메신저에 붙여 넣으세요.'); }
       catch { toast('복사가 막혀 있어요. 아래 주소를 직접 복사하세요: ' + l); }
-      ev('share', { via: 'link' });
+      ev('share', { via: 'link', nick: nick() });
     });
     $(stage, '[data-save]').addEventListener('click', async () => {
       const blob = await toBlob(); if (!blob) return;
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${b.id}-${x.score}.png`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('결과 이미지를 저장했어요.');
-      ev('share', { via: 'image' });
+      ev('share', { via: 'image', nick: nick() });
     });
     const shareBtn = $<HTMLButtonElement>(stage, '[data-share]');
     if (!navigator.share) shareBtn.hidden = true;
@@ -181,7 +182,7 @@ ${x.stats.map((s) => `<tr><th>${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`
         const file = blob && new File([blob], `${b.id}.png`, { type: 'image/png' });
         const data: ShareData = { title: b.title, text: text(), url: link() };
         if (file && navigator.canShare?.({ files: [file] })) data.files = [file];
-        await navigator.share(data); ev('share', { via: 'webshare' });
+        await navigator.share(data); ev('share', { via: 'webshare', nick: nick() });
       } catch { /* 공유 창을 닫은 경우 */ }
     });
     $(stage, '[data-same]').addEventListener('click', () => play());

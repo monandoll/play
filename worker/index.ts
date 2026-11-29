@@ -1,51 +1,93 @@
 /**
- * 순위 API (Cloudflare Workers + D1). 지금은 배포하지 않는다: 오너 승인 뒤 `docs/leaderboard-server.md` 절차로 켠다.
- * POST /rank  등록(검증 + 횟수 제한)   GET /rank?id=sapl&input=mouse&room=abc&period=week  조회
+ * 모난돌 플레이 서버 (Cloudflare Workers + D1).
+ *   POST /e                접속 이벤트 받기(방문·시작·완료·공유)
+ *   GET  /admin/summary    관리자 대시보드용 집계 (Authorization: Bearer <ADMIN_TOKEN>)
+ *   POST /rank, GET /rank  순위(화면에는 아직 붙이지 않았다)
+ * IP 주소는 저장하지 않는다. 하루짜리 해시만 방문자 수 세기와 횟수 제한에 쓴다.
  */
 import { validateSubmission, allowByRate, RATE } from './validate';
+import { validateEvent, deviceOf, isStreamerSignal, kstDay } from './events';
 
-interface Env { DB: D1Database; ALLOW_ORIGIN: string; SALT: string; }
-// 최소한의 D1 타입(빌드 의존성 없이)
-interface D1Database { prepare(q: string): { bind(...v: unknown[]): { all<T>(): Promise<{ results: T[] }>; run(): Promise<unknown> } } }
+interface Env { DB: D1Database; ALLOW_ORIGIN: string; SALT: string; ADMIN_TOKEN: string; }
+interface Stmt { bind(...v: unknown[]): Stmt; all<T>(): Promise<{ results: T[] }>; run(): Promise<unknown>; first<T>(): Promise<T | null>; }
+interface D1Database { prepare(q: string): Stmt; }
 
 const json = (data: unknown, status: number, origin: string) =>
-  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': origin, 'access-control-allow-headers': 'content-type', vary: 'origin' } });
+  new Response(status === 204 ? null : JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': origin, 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'cache-control': 'no-store', vary: 'origin' } });
 
-/** IP는 저장하지 않는다. 날짜와 소금을 섞은 해시만 하루 동안 횟수 제한에 쓴다. */
-async function dayKey(ip: string, salt: string): Promise<string> {
-  const day = new Date().toISOString().slice(0, 10);
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}|${day}|${ip}`));
-  return [...new Uint8Array(buf)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+/** 날짜와 소금을 섞은 해시. 다음 날이면 같은 사람도 다른 값이 된다. */
+async function dayKey(ip: string, ua: string, day: string, salt: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}|${day}|${ip}|${ua}`));
+  return [...new Uint8Array(buf)].slice(0, 9).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function sameToken(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
 }
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
-    const origin = env.ALLOW_ORIGIN;
-    const url = new URL(req.url);
+    const origin = env.ALLOW_ORIGIN, url = new URL(req.url), now = Date.now(), today = kstDay(now);
     if (req.method === 'OPTIONS') return json({}, 204, origin);
-    if (url.pathname !== '/rank') return json({ error: 'not_found' }, 404, origin);
+    const ip = req.headers.get('cf-connecting-ip') ?? '', ua = req.headers.get('user-agent') ?? '';
 
-    if (req.method === 'POST') {
+    if (url.pathname === '/e' && req.method === 'POST') {
+      const from = req.headers.get('origin');
+      if (from && from !== origin) return json({ error: 'origin' }, 403, origin);
+      const text = await req.text();
+      if (text.length > 1000) return json({ error: 'size' }, 413, origin);
+      let body: unknown = null; try { body = JSON.parse(text); } catch { /* 아래에서 거부 */ }
+      const v = validateEvent(body);
+      if (!v.ok) return json({ error: v.reason }, 400, origin);
+      const who = await dayKey(ip, ua, today, env.SALT), e = v.value;
+      // 한 사람이 하루에 보낼 수 있는 이벤트 수를 막아 둔다(장난으로 채우는 것 방지)
+      const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM events WHERE day = ? AND who = ?').bind(today, who).first<{ n: number }>();
+      if ((cnt?.n ?? 0) >= 600) return json({ error: 'rate' }, 429, origin);
+      await env.DB.prepare('INSERT INTO events (at, day, who, name, slug, source, detail, input, score, valid, via, duration_ms, nick, country, device, streamer) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .bind(now, today, who, e.name, e.slug, e.source, e.sourceDetail, e.input, e.score, e.valid, e.via, e.durationMs, e.nick, (req.headers.get('cf-ipcountry') ?? '').slice(0, 2), deviceOf(ua), isStreamerSignal(e.source, e.sourceDetail) ? 1 : 0).run();
+      return json({ ok: true }, 201, origin);
+    }
+
+    if (url.pathname === '/admin/summary' && req.method === 'GET') {
+      const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+      if (!sameToken(token, env.ADMIN_TOKEN ?? '')) return json({ error: 'auth' }, 401, origin);
+      const days = Math.min(90, Math.max(1, Number(url.searchParams.get('days')) || 14));
+      const since = kstDay(now - (days - 1) * 86_400_000);
+      const q = <T>(sql: string, ...b: unknown[]) => env.DB.prepare(sql).bind(...b).all<T>().then((r) => r.results);
+      const [byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent, live] = await Promise.all([
+        q(`SELECT day, COUNT(DISTINCT who) AS visitors, SUM(name='visit') AS visits, SUM(name='start') AS starts, SUM(name='complete') AS completes, SUM(name='share') AS shares, COUNT(DISTINCT CASE WHEN streamer=1 THEN who END) AS streamer_visitors FROM events WHERE day >= ? GROUP BY day ORDER BY day DESC`, since),
+        q(`SELECT slug, COUNT(DISTINCT who) AS visitors, SUM(name='start') AS starts, SUM(name='complete' AND valid=1) AS completes, SUM(name='share') AS shares, ROUND(AVG(CASE WHEN name='complete' AND valid=1 THEN score END)) AS avg_score, MAX(CASE WHEN name='complete' AND valid=1 THEN score END) AS top_score FROM events WHERE day >= ? GROUP BY slug ORDER BY starts DESC`, since),
+        q(`SELECT source, detail, COUNT(DISTINCT who) AS visitors, COUNT(*) AS events FROM events WHERE day >= ? AND name='visit' GROUP BY source, detail ORDER BY visitors DESC LIMIT 40`, since),
+        q(`SELECT country, COUNT(DISTINCT who) AS visitors FROM events WHERE day >= ? GROUP BY country ORDER BY visitors DESC LIMIT 15`, since),
+        q(`SELECT device, COUNT(DISTINCT who) AS visitors FROM events WHERE day >= ? GROUP BY device ORDER BY visitors DESC`, since),
+        q(`SELECT who, MIN(at) AS first_at, MAX(at) AS last_at, source, detail, country, device, COUNT(*) AS events, SUM(name='complete') AS completes, MAX(score) AS top_score, GROUP_CONCAT(DISTINCT CASE WHEN slug NOT IN ('home','page') THEN slug END) AS games, MAX(nick) AS nick FROM events WHERE day >= ? AND streamer=1 GROUP BY who, day ORDER BY last_at DESC LIMIT 60`, since),
+        q(`SELECT nick, MAX(at) AS last_at, COUNT(*) AS shares, GROUP_CONCAT(DISTINCT slug) AS games, MAX(score) AS top_score FROM events WHERE day >= ? AND nick <> '' GROUP BY nick ORDER BY last_at DESC LIMIT 60`, since),
+        q(`SELECT at, who, name, slug, source, detail, input, score, valid, via, nick, country, device, streamer FROM events ORDER BY at DESC LIMIT 150`),
+        q(`SELECT COUNT(DISTINCT who) AS visitors FROM events WHERE at > ?`, now - 5 * 60_000),
+      ]);
+      return json({ now, today, days, live: (live[0] as { visitors: number } | undefined)?.visitors ?? 0, byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent }, 200, origin);
+    }
+
+    if (url.pathname === '/rank' && req.method === 'POST') {
       if (req.headers.get('origin') !== origin) return json({ error: 'origin' }, 403, origin);
       const v = validateSubmission(await req.json().catch(() => null));
       if (!v.ok) return json({ error: v.reason }, 400, origin);
-      const who = await dayKey(req.headers.get('cf-connecting-ip') ?? '', env.SALT);
-      const now = Date.now();
+      const who = await dayKey(ip, ua, today, env.SALT);
       const recent = await env.DB.prepare('SELECT at FROM ranks WHERE who = ? AND at > ?').bind(who, now - RATE.windowMs).all<{ at: number }>();
       if (!allowByRate(recent.results.map((r) => r.at), now)) return json({ error: 'rate' }, 429, origin);
       const s = v.value;
       await env.DB.prepare('INSERT INTO ranks (id, score, duration_ms, nick, input, seed, room, who, at) VALUES (?,?,?,?,?,?,?,?,?)').bind(s.id, s.score, Math.round(s.durationMs), s.nick, s.input, s.seed, s.room, who, now).run();
       return json({ ok: true }, 201, origin);
     }
-
-    if (req.method === 'GET') {
+    if (url.pathname === '/rank' && req.method === 'GET') {
       const id = url.searchParams.get('id') ?? '', input = url.searchParams.get('input') === 'touch' ? 'touch' : 'mouse';
-      const room = url.searchParams.get('room'), since = url.searchParams.get('period') === 'week' ? Date.now() - 7 * 86_400_000 : 0;
-      const q = room
+      const room = url.searchParams.get('room'), since = url.searchParams.get('period') === 'week' ? now - 7 * 86_400_000 : 0;
+      const st = room
         ? env.DB.prepare('SELECT nick, score, at FROM ranks WHERE id = ? AND input = ? AND room = ? AND at > ? ORDER BY score DESC, at ASC LIMIT 50').bind(id, input, room, since)
         : env.DB.prepare('SELECT nick, score, at FROM ranks WHERE id = ? AND input = ? AND at > ? ORDER BY score DESC, at ASC LIMIT 50').bind(id, input, since);
-      return json({ rows: (await q.all()).results }, 200, origin);
+      return json({ rows: (await st.all()).results }, 200, origin);
     }
-    return json({ error: 'method' }, 405, origin);
+    return json({ error: 'not_found' }, 404, origin);
   },
 };

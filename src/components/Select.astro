@@ -22,9 +22,9 @@ const tests = TESTS.filter((t) => !only || only.includes(t.slug));
     </a></li>))}
 </ol>
 <script>
-  const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  import { readRecord } from '../lib/records';
   const rows = [...document.querySelectorAll<HTMLAnchorElement>('[data-select] a')];
-  rows.forEach((a) => { const best = get(`mnd_best_${a.dataset.id}`); if (best) a.querySelector('[data-best]')!.textContent = best.padStart(4, '0'); });
+  rows.forEach((a) => { const best = readRecord(a.dataset.id!, 'best'); if (best !== null) a.querySelector('[data-best]')!.textContent = String(best).padStart(4, '0'); });
   let cur = -1;
   const move = (i: number) => { cur = (i + rows.length) % rows.length; rows.forEach((a, k) => a.classList.toggle('is-cur', k === cur)); rows[cur].scrollIntoView({ block: 'nearest' }); };
   document.addEventListener('keydown', (e) => {

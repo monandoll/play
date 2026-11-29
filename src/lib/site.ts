@@ -7,8 +7,10 @@ export const SITE_TAGLINE = '게이머 체력장';
 export const CONTACT_URL = 'https://github.com/monandoll/play/issues';
 export const CONTACT_LABEL = '문의 게시판';
 
-/** 순위 서버 주소. 비어 있으면 순위표를 화면에 띄우지 않는다. */
+/** 서버 주소(접속 기록·순위). 비어 있으면 아무것도 보내지 않는다. 켜려면 여기에 Worker 주소를 적는다. */
 export const API_BASE: string = import.meta.env.PUBLIC_API_BASE ?? '';
+/** 접속 이벤트를 받는 주소. 서버가 없으면 빈 문자열이고, 그때는 브라우저에만 쌓인다. */
+export const EVENTS_ENDPOINT: string = API_BASE ? `${API_BASE.replace(/\/$/, '')}/e` : '';
 /** 광고. 승인 전에는 끈다. 켜도 대기·결과 화면에만 둔다. */
 export const ADS = { enabled: false, client: '' };
 

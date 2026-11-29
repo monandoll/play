@@ -1,10 +1,11 @@
-/** 이벤트 기록. 개인 식별 값은 받지 않는다: 허용한 키만 남긴다. */
+/** 이벤트 기록. 개인 식별 값은 받지 않는다: 허용한 키만 남긴다. 닉네임은 공유할 때 본인이 적은 것만. */
+import { cleanNickname } from './nickname';
 export const EVENT_NAMES = ['visit', 'start', 'complete', 'share', 'rank_submit'] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
 const ALLOWED = ['slug', 'score', 'input', 'source', 'sourceDetail', 'valid', 'via', 'durationMs'] as const;
 type Allowed = (typeof ALLOWED)[number];
-export type EventProps = Partial<Record<Allowed, string | number | boolean>>;
+export type EventProps = Partial<Record<Allowed, string | number | boolean>> & { nick?: string };
 export type EventRecord = { name: EventName; t: number } & EventProps;
 
 export function makeEvent(name: EventName, props: EventProps, now: number = Date.now()): EventRecord {
@@ -14,6 +15,7 @@ export function makeEvent(name: EventName, props: EventProps, now: number = Date
     const v = (props as Record<string, unknown>)[k];
     if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') (e as Record<string, unknown>)[k] = v;
   }
+  if (name === 'share') { const n = cleanNickname(String((props as Record<string, unknown>).nick ?? '')); if (n.ok) (e as Record<string, unknown>).nick = n.value; }
   return e;
 }
 
