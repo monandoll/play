@@ -1,11 +1,11 @@
 .sapl{display:flex;flex-direction:column;align-items:center;gap:14px}
-.sapl-status{margin:0;font-weight:700;text-align:center;min-height:1.65em}
+.sapl-status{margin:0;font-weight:800;text-align:center;min-height:1.65em}
 .sapl-ring{position:relative;width:min(100%,340px);aspect-ratio:1}
-.sapl-me{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--text-2)}
-.sapl-me::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom-color:var(--text-2);border-top:0}
-.sapl-dir{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-size:26px;font-weight:800;cursor:pointer;touch-action:manipulation}
-.sapl-dir:not(:disabled):hover{border-color:var(--accent)}
-.sapl-dir:disabled{opacity:.55;cursor:default}
-.sapl-dir.is-target{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);opacity:1}
-.sapl-dir.is-wrong{background:var(--hot);color:#1a0500;border-color:var(--hot);opacity:1}
-.sapl-pre{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sapl-me{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:22px}
+.sapl-me::before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%);border:9px solid transparent;border-bottom-color:var(--ink);border-top:0}
+.sapl-dir{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);background:var(--surface);color:var(--ink);font-size:26px;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:3px 3px 0 var(--ink)}
+.sapl-dir:not(:disabled):hover{background:var(--sky)}
+.sapl-dir:disabled{opacity:.5;cursor:default;box-shadow:none}
+.sapl-dir.is-target{background:var(--mint);opacity:1}
+.sapl-dir.is-wrong{background:var(--coral);opacity:1}
+.sapl-pre{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}

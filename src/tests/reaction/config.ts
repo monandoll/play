@@ -3,7 +3,7 @@ import { LIMITS } from '../../lib/limits';
 
 const config: TestConfig = {
   slug: 'reaction', order: 2, category: 'reaction', keyword: '반응속도 대결',
-  title: '반응속도 대결',
+  title: '반응속도 대결', emoji: '⚡',
   seoTitle: '반응속도 대결 — 같은 신호로 붙는 반응속도 테스트 | 모난돌 플레이',
   description: '속임 신호가 섞인 반응속도 테스트. 신호 7개 30초, 중앙값으로 점수를 냅니다. 도전 링크로 들어온 사람은 같은 타이밍의 같은 신호를 받아 스트리머와 시청자가 같은 조건으로 붙습니다.',
   tagline: '연두색이면 누르고 파란색이면 참습니다. 같은 타이밍으로 친구와 붙습니다.',

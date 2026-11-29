@@ -3,7 +3,7 @@ import { LIMITS } from '../../lib/limits';
 
 const config: TestConfig = {
   slug: 'flick', order: 3, category: 'aim', keyword: '플릭 에임 테스트',
-  title: '플릭 에임 테스트',
+  title: '플릭 에임 테스트', emoji: '🎯',
   seoTitle: '플릭 에임 테스트 — 표적 20개, 25초 | 모난돌 플레이',
   description: '하나씩 뜨는 표적 20개를 얼마나 빨리 정확하게 맞히는지 재는 플릭 에임 테스트. 약 25초, 설치와 로그인 없음. 표적 위치가 같은 도전 링크로 친구·시청자와 붙습니다.',
   tagline: '표적 20개가 하나씩 뜹니다. 빗나간 클릭은 감점입니다.',

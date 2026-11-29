@@ -3,7 +3,7 @@ import { LIMITS } from '../../lib/limits';
 
 const config: TestConfig = {
   slug: 'sapl', order: 1, category: 'sound', keyword: '사플 테스트',
-  title: '사플 테스트',
+  title: '사플 테스트', emoji: '🎧',
   seoTitle: '사플 테스트 — 발소리 방향 8문제, 40초 | 모난돌 플레이',
   description: '헤드폰 끼고 발소리가 난 방향을 맞히는 사플 테스트. 8문제 40초, 로그인 없이 바로 시작. 끝나면 같은 문제로 친구·시청자와 붙는 도전 링크가 나옵니다.',
   tagline: '발소리만 듣고 8방향 중 하나를 고릅니다. 앞뒤가 제일 헷갈립니다.',

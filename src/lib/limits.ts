@@ -3,5 +3,10 @@ export const LIMITS: Record<string, { maxScore: number; minDurationMs: number; m
   sapl: { maxScore: 1000, minDurationMs: 8000, maxDurationMs: 90000 },
   reaction: { maxScore: 1000, minDurationMs: 8000, maxDurationMs: 60000 },
   flick: { maxScore: 1000, minDurationMs: 3000, maxDurationMs: 40000 },
+  track: { maxScore: 1000, minDurationMs: 14000, maxDurationMs: 30000 },
+  iff: { maxScore: 1000, minDurationMs: 12000, maxDurationMs: 45000 },
+  minimap: { maxScore: 1000, minDurationMs: 6000, maxDurationMs: 180000 },
+  timing: { maxScore: 1000, minDurationMs: 1500, maxDurationMs: 45000 },
+  all: { maxScore: 1000, minDurationMs: 60000, maxDurationMs: 1200000 },
   fps: { maxScore: 1000, minDurationMs: 19000, maxDurationMs: 600000 },
 };

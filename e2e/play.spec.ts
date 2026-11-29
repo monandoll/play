@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { SEED, start, playSapl, playReaction, playFlick, expectResult } from './helpers';
+import { SEED, start, playSapl, playReaction, playFlick, playTrack, playIff, playMinimap, playTiming, expectResult } from './helpers';
 
 test('사플 테스트 완주 → 점수·나이대 → 도전 링크 → 같은 문제로 비교', async ({ page }) => {
   await page.goto(`t/sapl/?s=${SEED}`);
@@ -68,4 +68,45 @@ test('깨진 도전 링크는 무시하고 새 문제로 시작', async ({ page 
   await page.goto('t/sapl/?s=abc&p=99999');
   await expect(page.locator('[data-versus]')).toBeHidden();
   await expect(page.locator('[data-start]')).toBeEnabled();
+});
+
+test('트래킹 에임 완주', async ({ page }) => {
+  await page.goto(`t/track/?s=${SEED}`); await start(page); await playTrack(page);
+  expect(await expectResult(page)).toBeGreaterThan(700);
+});
+
+test('피아식별 완주(아군은 쏘지 않는다)', async ({ page }) => {
+  await page.goto(`t/iff/?s=${SEED}`); await start(page); await playIff(page);
+  expect(await expectResult(page)).toBeGreaterThan(600);
+  await expect(page.locator('.stats')).toContainText('10 / 10');
+});
+
+test('미니맵 기억 완주(전부 맞히면 1000점)', async ({ page }) => {
+  await page.goto(`t/minimap/?s=${SEED}`); await start(page); await playMinimap(page, SEED);
+  expect(await expectResult(page)).toBe(1000);
+});
+
+test('칼타이밍 완주', async ({ page }) => {
+  await page.goto(`t/timing/?s=${SEED}`); await start(page); await playTiming(page);
+  expect(await expectResult(page)).toBeGreaterThan(400);
+});
+
+test('게이머 체력장: 7종목 이어서 → 기록표, 내 기록에 저장', async ({ page, isMobile }) => {
+  test.skip(isMobile, '긴 테스트라 PC에서만 돌린다');
+  test.setTimeout(300_000);
+  await page.goto(`d/all/?s=${SEED}`); await start(page);
+  const next = async (n: number) => { await expect(page.locator('[data-between]')).toContainText(`${n} / 7`, { timeout: 60_000 }); await page.locator('[data-next]').click(); };
+  await playSapl(page, SEED); await next(1);
+  await playReaction(page); await next(2);
+  await playFlick(page); await next(3);
+  await playTrack(page); await next(4);
+  await playIff(page); await next(5);
+  await playMinimap(page, SEED + 5); await next(6);
+  await playTiming(page);
+  const score = await expectResult(page);
+  expect(score).toBeGreaterThan(500);
+  await expect(page.locator('.result .grade')).toContainText('타입');
+  await page.goto('me/');
+  await expect(page.locator('tr[data-id="all"] [data-best]')).toHaveText(`${score}점`);
+  await expect(page.locator('tr[data-id="all"] [data-first]')).toHaveText(`${score}점`);
 });

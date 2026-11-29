@@ -1,0 +1,4 @@
+.tk-field{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+.tk-hud{position:absolute;top:10px;left:14px;margin:0;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
+.tk-dot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:var(--coral);border:3px solid var(--ink);pointer-events:none}
+.tk-dot.is-on{background:var(--mint)}
