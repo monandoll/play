@@ -13,15 +13,15 @@ describe('플릭 에임 점수', () => {
   });
   it('같은 시드는 같은 표적', () => expect(makeTargets(8)).toEqual(makeTargets(8)));
   it('표적당 점수', () => {
-    expect(pointsForHit(300)).toBe(50);
-    expect(pointsForHit(350)).toBe(50);
-    expect(pointsForHit(1200)).toBe(10);
+    expect(pointsForHit(200)).toBe(50);
+    expect(pointsForHit(260)).toBe(50);
+    expect(pointsForHit(750)).toBe(10);
     expect(pointsForHit(2000)).toBe(10);
-    expect(pointsForHit(775)).toBe(30);
+    expect(pointsForHit(505)).toBe(30);
   });
-  it('빗나간 클릭은 10점 감점', () => {
-    const s = summarize({ hitTimes: [350, 350, 350], misses: 2, voids: 0, left: false });
-    expect(s.score).toBe(150 - 20); expect(s.hits).toBe(3); expect(s.medianMs).toBe(350);
+  it('빗나간 클릭은 20점 감점', () => {
+    const s = summarize({ hitTimes: [260, 260, 260], misses: 2, voids: 0, left: false });
+    expect(s.score).toBe(150 - 40); expect(s.hits).toBe(3); expect(s.medianMs).toBe(260);
   });
   it('0점 아래로는 안 내려간다', () => expect(summarize({ hitTimes: [1500], misses: 9, voids: 0, left: false }).score).toBe(0));
   it('80ms 미만이 3번 이상이거나 탭을 떠나면 무효', () => {

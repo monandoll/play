@@ -15,10 +15,11 @@ describe('탄막 피하기 점수', () => {
     const b = makeBullets(8);
     const first = b.filter((x) => x.t < 15000).length, last = b.filter((x) => x.t >= 45000 && x.t < 60000).length;
     expect(last).toBeGreaterThan(first * 1.8);
+    expect(b.length).toBeGreaterThan(150); // 60초에 150발 넘게
     expect(b[0].t).toBeGreaterThanOrEqual(800);
   });
   it('속도는 뒤로 갈수록 빨라지되 한계가 있다', () => {
-    for (const b of makeBullets(9)) { const v = Math.hypot(b.vx, b.vy); expect(v).toBeGreaterThanOrEqual(140); expect(v).toBeLessThanOrEqual(430); }
+    for (const b of makeBullets(9)) { const v = Math.hypot(b.vx, b.vy); expect(v).toBeGreaterThanOrEqual(185); expect(v).toBeLessThanOrEqual(520); }
   });
   it('충돌 판정은 원과 원', () => {
     const b = { t: 0, x: 100, y: 100, vx: 0, vy: 0, r: 8 };

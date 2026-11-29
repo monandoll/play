@@ -11,12 +11,12 @@ describe('사플 테스트 점수', () => {
   it('뒤쪽 방향이 최소 2문제', () => {
     for (let s = 1; s < 60; s++) expect(makeRounds(s).filter((d) => d >= 3 && d <= 5).length).toBeGreaterThanOrEqual(2);
   });
-  it('정답 + 빠른 응답은 125점', () => expect(scoreRound(2, 2, 1200)).toMatchObject({ points: 125, kind: 'hit' }));
+  it('정답 + 빠른 응답은 125점', () => expect(scoreRound(2, 2, 800)).toMatchObject({ points: 125, kind: 'hit' }));
   it('정답 + 느린 응답은 100점', () => expect(scoreRound(2, 2, 5000).points).toBe(100));
-  it('속도 보너스는 직선으로 줄어든다', () => expect(scoreRound(2, 2, 3250).points).toBe(113));
-  it('옆 칸은 50점, 보너스 없음', () => {
-    expect(scoreRound(0, 1, 500)).toMatchObject({ points: 50, kind: 'near' });
-    expect(scoreRound(0, 7, 500)).toMatchObject({ points: 50, kind: 'near' });
+  it('속도 보너스는 직선으로 줄어든다', () => expect(scoreRound(2, 2, 1700).points).toBe(113));
+  it('옆 칸은 30점, 보너스 없음', () => {
+    expect(scoreRound(0, 1, 500)).toMatchObject({ points: 30, kind: 'near' });
+    expect(scoreRound(0, 7, 500)).toMatchObject({ points: 30, kind: 'near' });
   });
   it('앞뒤 착각을 따로 센다', () => {
     expect(scoreRound(0, 4, 900)).toMatchObject({ points: 0, kind: 'miss', frontBack: true });
@@ -28,7 +28,7 @@ describe('사플 테스트 점수', () => {
   it('합산', () => {
     const rs = [scoreRound(0, 0, 1000), scoreRound(1, 2, 1000), scoreRound(4, 0, 2000), scoreRound(3, 3, 6000)];
     const s = summarize(rs, false);
-    expect(s.score).toBe(125 + 50 + 0 + 100);
+    expect(s.score).toBe(123 + 30 + 0 + 100);
     expect(s.valid).toBe(true);
     expect(s.hits).toBe(2); expect(s.frontBack).toBe(1); expect(s.medianMs).toBe(1500);
   });

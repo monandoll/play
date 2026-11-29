@@ -6,7 +6,8 @@ describe('한타 각 테스트 점수', () => {
     const r = makeRounds(5);
     expect(r).toHaveLength(ROUNDS);
     r.forEach((x) => { expect(x.ally).not.toBe(x.enemy); expect(x.dots).toHaveLength(x.ally + x.enemy); expect(x.dots.filter((d) => d.ally).length).toBe(x.ally); });
-    expect(r[0].showMs).toBe(1500); expect(r[29].showMs).toBe(500);
+    expect(r[0].showMs).toBe(1000); expect(r[29].showMs).toBe(300);
+    r.forEach((x) => expect(Math.abs(x.ally - x.enemy)).toBeLessThanOrEqual(2));
     expect(r[0].ally + r[0].enemy).toBeLessThan(r[29].ally + r[29].enemy);
     expect(Math.abs(r[29].ally - r[29].enemy)).toBe(1);
   });
@@ -23,8 +24,8 @@ describe('한타 각 테스트 점수', () => {
   it('같은 시드는 같은 문제', () => expect(makeRounds(2)).toEqual(makeRounds(2)));
   it('한 판 점수: 맞히면 75% + 속도 25%', () => {
     const full = MAX_SCORE / ROUNDS;
-    expect(roundPoints(true, 500)).toBeCloseTo(full); expect(roundPoints(true, 700)).toBeCloseTo(full);
-    expect(roundPoints(true, 2500)).toBeCloseTo(full * 0.75); expect(roundPoints(true, 1600)).toBeCloseTo(full * 0.875);
+    expect(roundPoints(true, 300)).toBeCloseTo(full); expect(roundPoints(true, 500)).toBeCloseTo(full);
+    expect(roundPoints(true, 1800)).toBeCloseTo(full * 0.75); expect(roundPoints(true, 1150)).toBeCloseTo(full * 0.875);
     expect(roundPoints(false, 500)).toBe(0);
   });
   it('합산', () => {

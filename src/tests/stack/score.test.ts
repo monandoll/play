@@ -6,7 +6,8 @@ describe('탑 쌓기 점수', () => {
     const f = makeFloors(3);
     expect(f).toHaveLength(FLOORS);
     expect(f[FLOORS - 1].periodMs).toBeLessThan(f[0].periodMs);
-    f.forEach((x) => { expect(x.periodMs).toBeGreaterThanOrEqual(900); expect(x.periodMs).toBeLessThanOrEqual(2600); });
+    f.forEach((x) => { expect(x.periodMs).toBeGreaterThanOrEqual(600); expect(x.periodMs).toBeLessThanOrEqual(1800); });
+    expect(PERFECT).toBe(3); expect(BASE_W).toBe(170);
   });
   it('같은 시드는 같은 층', () => expect(makeFloors(2)).toEqual(makeFloors(2)));
   it('블록은 판 안에서 왕복한다', () => {

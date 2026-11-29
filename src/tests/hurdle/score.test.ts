@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { makeCourse, distanceAt, jumpY, clears, summarize, DURATION_MS, JUMP_MS, HURDLE_H, MAX_SCORE } from './score';
+import { makeCourse, distanceAt, jumpY, clears, summarize, DURATION_MS, JUMP_MS, HURDLE_H, LIVES, MAX_SCORE } from './score';
 
 describe('허들 달리기 점수', () => {
   it('같은 시드는 같은 코스', () => expect(makeCourse(4)).toEqual(makeCourse(4)));
@@ -8,7 +8,8 @@ describe('허들 달리기 점수', () => {
     expect(c[0].t).toBeGreaterThanOrEqual(1500);
     for (let i = 1; i < c.length; i++) expect(c[i].t - c[i - 1].t).toBeGreaterThanOrEqual(JUMP_MS + 220);
     expect(c[c.length - 1].t).toBeLessThan(DURATION_MS - 500);
-    expect(c.length).toBeGreaterThanOrEqual(40);
+    expect(c.length).toBeGreaterThanOrEqual(55); expect(LIVES).toBe(2);
+    expect(distanceAt(1000)).toBeGreaterThan(400);
   });
   it('뒤로 갈수록 간격이 좁아진다', () => {
     const c = makeCourse(7), gaps = c.slice(1).map((h, i) => h.t - c[i].t);
