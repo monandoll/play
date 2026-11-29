@@ -147,3 +147,50 @@ test('한타 각 테스트: 3번 틀리면 끝난다', async ({ page }) => {
   expect(await expectResult(page)).toBe(0);
   await expect(page.locator('.slip-t')).toContainText('3 / 30');
 });
+
+test('탄막 피하기: 가만히 있으면 목숨을 다 잃고 끝난다', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(`t/dodge/?s=${SEED}`); await start(page);
+  await expect(page.locator('[data-field="dodge"] canvas')).toBeVisible();
+  const score = await (async () => { await expect(page.locator('[data-result]')).toBeVisible({ timeout: 80_000 }); return expectResult(page); })();
+  expect(score).toBeGreaterThan(0); expect(score).toBeLessThanOrEqual(1000);
+  await expect(page.locator('.slip-t')).toContainText('버틴 시간');
+});
+
+test('허들 달리기: 안 뛰면 세 번 걸리고 끝난다', async ({ page }) => {
+  await page.goto(`t/hurdle/?s=${SEED}`); await start(page);
+  await expect(page.locator('[data-field="hurdle"] canvas')).toBeVisible();
+  expect(await expectResult(page)).toBe(0);
+  await expect(page.locator('.slip-t')).toContainText('남은 목숨');
+});
+
+test('허들 달리기: 제때 뛰면 넘는다', async ({ page }) => {
+  test.setTimeout(150_000);
+  const { makeCourse, JUMP_MS } = await import('../src/tests/hurdle/score');
+  await page.goto(`t/hurdle/?s=${SEED}`); await start(page);
+  await expect(page.locator('[data-field="hurdle"] canvas')).toBeVisible();
+  // 게임 시계와 맞추기 위해 캔버스가 뜬 시각을 기준으로, 허들 도착 시각의 점프 절반 전에 누른다
+  await page.evaluate(({ times, half }) => new Promise<void>((done) => {
+    const t0 = performance.now(); let i = 0;
+    const step = () => {
+      const cv = document.querySelector('[data-field="hurdle"] canvas');
+      if (!cv) return done();
+      if (i < times.length && performance.now() - t0 >= times[i] - half) { cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); i++; }
+      requestAnimationFrame(step);
+    };
+    step();
+  }), { times: makeCourse(SEED).map((h) => h.t), half: JUMP_MS / 2 });
+  expect(await expectResult(page)).toBeGreaterThan(700);
+});
+
+test('탑 쌓기: 계속 누르면 언젠가 끝나고 결과가 나온다', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(`t/stack/?s=${SEED}`); await start(page);
+  const cv = page.locator('[data-field="stack"] canvas');
+  await expect(cv).toBeVisible();
+  await page.waitForTimeout(60); await cv.dispatchEvent('pointerdown'); // 출발 직후: 왼쪽이나 오른쪽 끝이라 일부만 겹친다
+  for (let k = 0; k < 40 && (await cv.count()); k++) { await page.waitForTimeout(350); if (await cv.count()) await cv.dispatchEvent('pointerdown').catch(() => {}); }
+  const score = await expectResult(page);
+  expect(score).toBeGreaterThanOrEqual(0); expect(score).toBeLessThanOrEqual(1000);
+  await expect(page.locator('.slip-t')).toContainText('쌓은 층');
+});

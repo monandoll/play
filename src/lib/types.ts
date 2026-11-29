@@ -1,6 +1,6 @@
 import type { InputKind } from './challenge';
 
-export type CategoryId = 'sound' | 'reaction' | 'aim' | 'timing' | 'memory' | 'judgment';
+export type CategoryId = 'sound' | 'reaction' | 'aim' | 'timing' | 'memory' | 'judgment' | 'arcade';
 
 export interface Grade { min: number; name: string; line: string; }
 export interface Faq { q: string; a: string; }
