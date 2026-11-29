@@ -7,3 +7,6 @@ playwright-report/
 .env.*
 !.env.example
 .wrangler/
+
+# 연락처가 들어 있는 사본은 올리지 않는다
+docs/marketing/private/
