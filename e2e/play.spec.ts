@@ -112,7 +112,7 @@ test('게이머 체력장: 7종목 이어서 → 기록표, 내 기록에 저장
 });
 
 test('암전 서바이벌: 40웨이브 완주(아군은 건드리지 않는다)', async ({ page }) => {
-  test.setTimeout(200_000);
+  test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(200_000);
   await page.goto(`t/blackout/?s=${SEED}`); await start(page); await playBlackout(page, SEED);
   expect(await expectResult(page)).toBe(1000);
   await expect(page.locator('.slip-t')).toContainText('40 / 40');
@@ -120,7 +120,7 @@ test('암전 서바이벌: 40웨이브 완주(아군은 건드리지 않는다)'
 });
 
 test('쿨타임 테스트: 75초 완주, 헛손질 없음', async ({ page }) => {
-  test.setTimeout(200_000);
+  test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(200_000);
   await page.goto(`t/cooldown/?s=${SEED}`); await start(page); await playCooldown(page, SEED);
   await expect(page.locator('[data-result]')).toBeVisible({ timeout: 100_000 });
   expect(await expectResult(page)).toBeGreaterThan(700);
@@ -128,7 +128,7 @@ test('쿨타임 테스트: 75초 완주, 헛손질 없음', async ({ page }) => 
 });
 
 test('한타 각 테스트: 30판 완주', async ({ page }) => {
-  test.setTimeout(200_000);
+  test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(200_000);
   await page.goto(`t/teamfight/?s=${SEED}`); await start(page); await playTeamfight(page, SEED);
   expect(await expectResult(page)).toBeGreaterThan(900);
   await expect(page.locator('.slip-t')).toContainText('30 / 30');
@@ -149,7 +149,7 @@ test('한타 각 테스트: 3번 틀리면 끝난다', async ({ page }) => {
 });
 
 test('탄막 피하기: 가만히 있으면 목숨을 다 잃고 끝난다', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(120_000);
   await page.goto(`t/dodge/?s=${SEED}`); await start(page);
   await expect(page.locator('[data-field="dodge"] canvas')).toBeVisible();
   const score = await (async () => { await expect(page.locator('[data-result]')).toBeVisible({ timeout: 80_000 }); return expectResult(page); })();
@@ -165,7 +165,7 @@ test('허들 달리기: 안 뛰면 세 번 걸리고 끝난다', async ({ page }
 });
 
 test('허들 달리기: 제때 뛰면 넘는다', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(150_000);
   const { makeCourse, JUMP_MS } = await import('../src/tests/hurdle/score');
   await page.goto(`t/hurdle/?s=${SEED}`); await start(page);
   await expect(page.locator('[data-field="hurdle"] canvas')).toBeVisible();
@@ -184,7 +184,7 @@ test('허들 달리기: 제때 뛰면 넘는다', async ({ page }) => {
 });
 
 test('탑 쌓기: 계속 누르면 언젠가 끝나고 결과가 나온다', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(120_000);
   await page.goto(`t/stack/?s=${SEED}`); await start(page);
   const cv = page.locator('[data-field="stack"] canvas');
   await expect(cv).toBeVisible();
@@ -211,7 +211,7 @@ test('커맨드 입력: 틀린 키를 누르면 그 커맨드는 실패한다', 
 });
 
 test('반동 제어: 과녁에 대고 누르고만 있으면 첫 몇 발만 맞는다', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(120_000);
   await page.goto(`t/recoil/?s=${SEED}`); await start(page);
   const wrap = page.locator('[data-field="recoil"]'), cv = wrap.locator('canvas');
   await expect(cv).toBeVisible();
@@ -229,7 +229,7 @@ test('반동 제어: 과녁에 대고 누르고만 있으면 첫 몇 발만 맞�
 });
 
 test('무빙샷: 가만히 있어도 끝나고 결과가 나온다', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(120_000);
   await page.goto(`t/strafe/?s=${SEED}`); await start(page);
   await expect(page.locator('[data-field="strafe"] canvas')).toBeVisible();
   await expect(page.locator('[data-result]')).toBeVisible({ timeout: 70_000 });
@@ -238,7 +238,7 @@ test('무빙샷: 가만히 있어도 끝나고 결과가 나온다', async ({ pa
 });
 
 test('무빙샷: 표적을 쏘면 점수가 오른다', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.skip(test.info().project.name === 'mobile', '긴 테스트는 PC에서만 돌린다'); test.setTimeout(120_000);
   const { makeTargets } = await import('../src/tests/strafe/score');
   await page.goto(`t/strafe/?s=${SEED}`); await start(page);
   const cv = page.locator('[data-field="strafe"] canvas');
