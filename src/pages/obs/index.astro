@@ -18,24 +18,24 @@ const siteUrl = absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$
   <p class="ov-empty" id="ov-empty">오버레이 주소가 완전하지 않아요. "방송에서 쓰기" 페이지에서 도전 링크를 넣어 다시 만들어 주세요.</p>
 </Base>
 <style is:global>
-  html,body.bare{background:transparent!important;background-image:none!important}
-  body.bare main{max-width:none;padding:0;margin:0;position:fixed;inset:0}
-  .ov{position:absolute;left:4vw;bottom:6vh;background:#fff4dc;border:.35vw solid var(--ink);box-shadow:.5vw .5vw 0 var(--ink);border-radius:1.6vw;padding:2vw 2.6vw;min-width:26vw;color:var(--ink)}
+  html,body.bare{background:transparent!important}
+  body.bare main{max-width:none;padding:0;margin:0;position:fixed;inset:0;background:transparent;border:0}
+  .ov{position:absolute;left:4vw;bottom:6vh;background:var(--sheet);border:.15vw solid var(--ink);padding:1.4vw 2vw 1.2vw;min-width:27vw;color:var(--ink)}
   .ov p{margin:0}
-  .ov-top{display:flex;align-items:center;gap:.8vw;font-size:1.6vw;font-family:var(--display)}
-  .ov-top .stone{width:1.4vw;height:1.4vw}
-  .ov-nick{font-size:1.5vw;color:var(--text-2);margin-top:.6vw!important}
-  .ov-score{font-size:7vw;font-family:var(--display);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-  .ov-score small{font-size:.28em;color:var(--text-2);margin-left:.3em;letter-spacing:0}
-  .ov-age{font-size:1.7vw;font-weight:800}.ov-age b{background:var(--yellow);padding:0 .4vw;border-radius:.4vw}
-  .ov-cta{font-size:1.5vw;font-weight:700;margin-top:1vw!important;padding-top:1vw;border-top:.2vw solid var(--ink)}
-  .ov-cta b{background:var(--mint);padding:0 .4vw;border-radius:.4vw}
-  .ov-url{font-size:1.2vw;color:var(--text-2)}
-  .ov-empty{position:absolute;left:4vw;bottom:6vh;background:#fff4dc;border:3px solid var(--ink);color:var(--ink);padding:16px 20px;border-radius:10px;max-width:520px}
+  .ov-top{font:800 1.5vw/1.4 var(--serif);border-bottom:.3vw double var(--ink);padding-bottom:.5vw}
+  .ov-top .stone{display:none}
+  .ov-nick{font:700 1.1vw/1.4 var(--serif);color:var(--ink-2);margin-top:.7vw!important}
+  .ov-score{font:7.4vw/.95 var(--hand);color:var(--pen)}
+  .ov-score small{font:500 1.2vw var(--sans);color:var(--ink-2);margin-left:.4em}
+  .ov-age{font-size:1.3vw;border-top:1px solid var(--hair);padding-top:.5vw}.ov-age b{font:400 2.2vw/1 var(--hand);color:var(--pen)}
+  .ov-cta{font-size:1.3vw;margin-top:.6vw!important;padding-top:.6vw;border-top:.12vw solid var(--ink)}
+  .ov-cta b{background:var(--hl)}
+  .ov-url{font:700 1.05vw var(--serif);color:var(--ink-2)}
+  .ov-empty{position:absolute;left:4vw;bottom:6vh;background:var(--sheet);border:1px solid var(--ink);padding:16px 20px;max-width:520px}
   @media (orientation:portrait){
-    .ov{left:6vw;right:6vw;bottom:8vh;padding:5vw 6vw;border-radius:4vw}
-    .ov-top,.ov-nick,.ov-cta{font-size:3.6vw}.ov-top .stone{width:3.4vw;height:3.4vw}
-    .ov-score{font-size:19vw}.ov-age{font-size:4.2vw}.ov-url{font-size:3vw}
+    .ov{left:6vw;right:6vw;bottom:8vh;padding:4vw 5vw;border-width:.4vw}
+    .ov-top{font-size:4vw}.ov-nick,.ov-cta,.ov-age{font-size:3.2vw}.ov-age b{font-size:5.6vw}
+    .ov-score{font-size:22vw}.ov-score small{font-size:3vw}.ov-url{font-size:2.8vw}
   }
 </style>
 <script>

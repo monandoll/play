@@ -3,21 +3,20 @@ import Base from '../../layouts/Base.astro';
 import { TESTS } from '../../tests/registry';
 import { BUNDLES } from '../../bundles/registry';
 import { SITE_NAME, url } from '../../lib/site';
-const rows = [...BUNDLES.map((b) => ({ id: b.slug, title: b.title, emoji: b.emoji, href: `/d/${b.slug}/`, max: b.maxScore })), ...TESTS.map((t) => ({ id: t.slug, title: t.title, emoji: t.emoji, href: `/t/${t.slug}/`, max: t.maxScore }))];
+const rows = [...BUNDLES.map((b) => ({ id: b.slug, title: b.title, href: `/d/${b.slug}/`, max: b.maxScore })), ...TESTS.map((t) => ({ id: t.slug, title: t.title, href: `/t/${t.slug}/`, max: t.maxScore }))];
 ---
 <Base title={`내 기록 — 첫 판과 최고 기록 | ${SITE_NAME}`} description="이 브라우저에 저장된 내 체력장 기록. 종목별 첫 판 점수, 최고 점수, 게임 나이대, 시도 횟수를 봅니다. 서버로 보내지 않습니다." path="/me/">
-  <nav class="crumbs" aria-label="위치"><a href={url('/')}>전체</a> › 내 기록</nav>
-  <h1>내 <span class="hl">기록</span> 📒</h1>
+  <p class="form-no"><span><a href={url('/')}>기록부</a> › 내 기록</span><span>이 브라우저에만 저장</span></p>
+  <h1>내 기록</h1>
+  <hr class="title-rule">
   <p class="lede">이 브라우저에만 저장된 기록이에요. 서버로 보내지 않고, 다른 기기에서는 보이지 않습니다.</p>
-  <div class="panel">
-    <h2>종목별 기록</h2>
+  <h2>종목별 기록</h2>
     <table id="me">
       <thead><tr><th>종목</th><th>첫 판</th><th>최고</th><th>게임 나이대</th><th>횟수</th></tr></thead>
-      <tbody>{rows.map((r) => <tr data-id={r.id} data-max={r.max}><td><a href={url(r.href)}>{r.emoji} {r.title}</a></td><td class="num" data-first>—</td><td class="num" data-best>—</td><td data-age>—</td><td class="num" data-n>0</td></tr>)}</tbody>
+      <tbody>{rows.map((r) => <tr data-id={r.id} data-max={r.max}><td><a href={url(r.href)}>{r.title}</a></td><td class="num" data-first>—</td><td class="num" data-best>—</td><td data-age>—</td><td class="num" data-n>0</td></tr>)}</tbody>
     </table>
     <p>첫 판 기록은 처음 완주했을 때의 점수이고 바뀌지 않습니다. 게임 나이대는 최고 기록 기준의 재미용 이름표입니다.</p>
     <p><button class="btn" id="wipe" type="button">기록 지우기</button> <span class="toast" id="msg" role="status"></span></p>
-  </div>
   <noscript><p>기록은 자바스크립트가 켜져 있어야 보입니다.</p></noscript>
 </Base>
 <script>

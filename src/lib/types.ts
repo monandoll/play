@@ -14,8 +14,6 @@ export interface TestConfig {
   keyword: string;
   /** h1 */
   title: string;
-  /** 카드와 제목 옆에 붙는 그림 문자 */
-  emoji: string;
   seoTitle: string;
   description: string;
   /** 카드에 쓰는 한 줄 */

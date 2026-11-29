@@ -44,8 +44,8 @@ test('반응속도 대결 완주(속임 신호는 참는다)', async ({ page }) 
   await playReaction(page);
   const score = await expectResult(page);
   expect(score).toBeGreaterThan(300);
-  await expect(page.locator('.stats')).toContainText('실수');
-  await expect(page.locator('.stats')).toContainText('0번');
+  await expect(page.locator('.slip-t')).toContainText('실수');
+  await expect(page.locator('.slip-t')).toContainText('0번');
 });
 
 test('FPS 피지컬 테스트: 3종목 이어서 → 종합 점수·유형', async ({ page }) => {
@@ -60,8 +60,8 @@ test('FPS 피지컬 테스트: 3종목 이어서 → 종합 점수·유형', asy
   await playFlick(page);
   const score = await expectResult(page);
   expect(score).toBeGreaterThan(400);
-  await expect(page.locator('.result .grade')).toContainText('타입');
-  await expect(page.locator('.stats')).toContainText('사플 테스트');
+  await expect(page.locator('[data-grade]')).toContainText('타입');
+  await expect(page.locator('.slip-t')).toContainText('사플 테스트');
 });
 
 test('깨진 도전 링크는 무시하고 새 문제로 시작', async ({ page }) => {
@@ -78,7 +78,7 @@ test('트래킹 에임 완주', async ({ page }) => {
 test('피아식별 완주(아군은 쏘지 않는다)', async ({ page }) => {
   await page.goto(`t/iff/?s=${SEED}`); await start(page); await playIff(page);
   expect(await expectResult(page)).toBeGreaterThan(600);
-  await expect(page.locator('.stats')).toContainText('10 / 10');
+  await expect(page.locator('.slip-t')).toContainText('10 / 10');
 });
 
 test('미니맵 기억 완주(전부 맞히면 1000점)', async ({ page }) => {
@@ -105,7 +105,7 @@ test('게이머 체력장: 7종목 이어서 → 기록표, 내 기록에 저장
   await playTiming(page);
   const score = await expectResult(page);
   expect(score).toBeGreaterThan(500);
-  await expect(page.locator('.result .grade')).toContainText('타입');
+  await expect(page.locator('[data-grade]')).toContainText('타입');
   await page.goto('me/');
   await expect(page.locator('tr[data-id="all"] [data-best]')).toHaveText(`${score}점`);
   await expect(page.locator('tr[data-id="all"] [data-first]')).toHaveText(`${score}점`);

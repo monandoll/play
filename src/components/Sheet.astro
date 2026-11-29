@@ -1,0 +1,51 @@
+---
+/** 기록부 표: 종목이 행이고, 내 최고 기록이 칸에 적힌다(브라우저에 저장된 값). */
+import { TESTS } from '../tests/registry';
+import { BUNDLES } from '../bundles/registry';
+import { CATEGORIES } from '../lib/categories';
+import { url } from '../lib/site';
+interface Props { only?: string[]; bundles?: boolean; }
+const { only, bundles = true } = Astro.props;
+const tests = TESTS.filter((t) => !only || only.includes(t.slug));
+---
+<table class="sheet" data-sheet>
+  <thead><tr><th>교시</th><th>종목</th><th class="cat">분류</th><th class="dur">소요</th><th class="rec">내 최고</th><th class="go"><span class="visually">시작</span></th></tr></thead>
+  <tbody>
+    {tests.map((t) => { const n = TESTS.indexOf(t) + 1; return (
+      <tr data-id={t.slug} data-key={n}>
+        <td class="no">{n}교시</td>
+        <td class="name"><a href={url(`/t/${t.slug}/`)}>{t.title}</a><small>{t.tagline}</small></td>
+        <td class="cat">{CATEGORIES[t.category].name}</td>
+        <td class="dur">{t.duration}</td>
+        <td class="rec"><span data-best class="none">—</span></td>
+        <td class="go"><kbd>{n}</kbd></td>
+      </tr>); })}
+  </tbody>
+  {bundles && <tbody class="sum">
+    {BUNDLES.map((b, i) => (
+      <tr data-id={b.slug} data-key={i === 0 ? ' ' : ''}>
+        <td class="no">종합</td>
+        <td class="name"><a href={url(`/d/${b.slug}/`)}>{b.title}</a><small>{b.tagline}</small></td>
+        <td class="cat">{b.tests.length}종목</td>
+        <td class="dur">{b.duration}</td>
+        <td class="rec"><span data-best class="none">—</span></td>
+        <td class="go">{i === 0 && <kbd>SPACE</kbd>}</td>
+      </tr>))}
+  </tbody>}
+</table>
+<style>.visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+<script>
+  // 내 최고 기록을 펜 글씨로 적어 넣고, 숫자 키로 종목을 연다.
+  const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  document.querySelectorAll<HTMLTableRowElement>('[data-sheet] tr[data-id]').forEach((tr) => {
+    const best = get(`mnd_best_${tr.dataset.id}`), cell = tr.querySelector<HTMLElement>('[data-best]');
+    if (best && cell) { cell.textContent = best; cell.className = 'pen'; }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input,textarea,button,[data-boot]')) return;
+    if (document.querySelector('#stage')) return; // 종목 화면에서는 측정 시작 키가 우선
+    const tr = document.querySelector<HTMLElement>(`[data-sheet] tr[data-key="${e.key}"]`);
+    const a = tr?.querySelector<HTMLAnchorElement>('a');
+    if (a) { e.preventDefault(); location.href = a.href; }
+  });
+</script>

@@ -3,7 +3,7 @@ import { LIMITS } from '../lib/limits';
 
 const config: BundleConfig = {
   slug: 'all', keyword: '게이머 체력장',
-  title: '게이머 체력장', emoji: '📋',
+  title: '게이머 체력장',
   seoTitle: '게이머 체력장 — 7종목 게임 피지컬 테스트, 4분 | 모난돌 플레이',
   description: '귀, 반응, 에임, 판단, 기억, 타이밍을 7종목으로 재는 게이머 체력장. 약 4분, 로그인 없음. 종합 점수와 게임 나이대, 유형이 적힌 기록표가 나오고 같은 문제로 붙는 도전 링크를 만들 수 있습니다.',
   tagline: '7종목 전부 돌고 기록표 받기. 종합 점수, 게임 나이대, 유형이 나옵니다.',

@@ -3,7 +3,7 @@ import { LIMITS } from '../lib/limits';
 
 const config: BundleConfig = {
   slug: 'fps', keyword: 'FPS 피지컬 테스트',
-  title: 'FPS 피지컬 테스트', emoji: '🔫',
+  title: 'FPS 피지컬 테스트',
   seoTitle: 'FPS 피지컬 테스트 — 사플·반응·에임 3종, 100초 진단 | 모난돌 플레이',
   description: '총게임에 쓰는 세 가지(귀, 반응, 에임)를 100초에 재는 FPS 피지컬 테스트. 점수, 게임 나이대, 유형이 적힌 진단 이미지가 나오고, 같은 문제로 붙는 도전 링크를 만들 수 있습니다.',
   tagline: '사플 · 반응속도 · 플릭 에임 3종을 이어서. 점수와 게임 나이대, 유형이 나옵니다.',

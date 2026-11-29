@@ -1,13 +1,13 @@
 .if-field{position:absolute;inset:0;touch-action:none}
 .if-field.is-oops{animation:if-oops .25s}
-@keyframes if-oops{from{background:rgba(255,90,78,.35)}to{background:transparent}}
-.if-hud{position:absolute;top:10px;left:14px;margin:0;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
-.if-legend{position:absolute;top:10px;right:14px;margin:0;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;pointer-events:none}
-.if-key{display:inline-block;width:14px;height:14px;border:2px solid var(--ink)}
-.if-key.is-enemy{background:var(--coral);transform:rotate(45deg);margin-right:2px}
-.if-key.is-friend{background:var(--sky);border-radius:50%;margin-left:8px}
-.if-target{position:absolute;width:58px;height:58px;padding:0;border:3px solid var(--ink);cursor:crosshair;touch-action:none}
-.if-target.is-touch{width:68px;height:68px}
-.if-target.is-enemy{background:var(--coral);transform:translate(-50%,-50%) rotate(45deg);border-radius:8px}
-.if-target.is-friend{background:var(--sky);transform:translate(-50%,-50%);border-radius:50%}
+@keyframes if-oops{from{background:rgba(207,53,39,.22)}to{background:transparent}}
+.if-hud{position:absolute;top:8px;right:12px;margin:0;font:600 13px var(--mono);color:var(--ink-2);pointer-events:none}
+.if-legend{position:absolute;bottom:10px;left:14px;margin:0;font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px;pointer-events:none}
+.if-key{display:inline-block;width:12px;height:12px}
+.if-key.is-enemy{background:var(--red);transform:rotate(45deg);margin-right:2px}
+.if-key.is-friend{border:2px solid var(--pen);border-radius:50%;margin-left:10px}
+.if-target{position:absolute;width:56px;height:56px;padding:0;cursor:crosshair;touch-action:none}
+.if-target.is-touch{width:66px;height:66px}
+.if-target.is-enemy{background:var(--red);border:0;transform:translate(-50%,-50%) rotate(45deg)}
+.if-target.is-friend{background:#fff;border:4px solid var(--pen);transform:translate(-50%,-50%);border-radius:50%}
 .if-target[hidden]{display:none}

@@ -3,7 +3,7 @@ import { LIMITS } from '../../lib/limits';
 
 const config: TestConfig = {
   slug: 'iff', order: 5, category: 'judgment', keyword: '피아식별 테스트',
-  title: '피아식별 테스트', emoji: '🚨',
+  title: '피아식별 테스트',
   seoTitle: '피아식별 테스트 — 적만 쏘고 아군은 참기, 25초 | 모난돌 플레이',
   description: '1초 동안만 보이는 표적 14개 중 적만 누르고 아군은 참는 피아식별 테스트. 빠를수록 점수가 높고 아군을 쏘면 크게 깎입니다. 같은 순서로 붙는 도전 링크가 나옵니다.',
   tagline: '빨간 마름모는 쏘고 파란 동그라미는 참기. 아군을 쏘면 120점이 날아갑니다.',

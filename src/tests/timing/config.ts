@@ -3,7 +3,7 @@ import { LIMITS } from '../../lib/limits';
 
 const config: TestConfig = {
   slug: 'timing', order: 7, category: 'timing', keyword: '칼타이밍 테스트',
-  title: '칼타이밍 테스트', emoji: '⏱️',
+  title: '칼타이밍 테스트',
   seoTitle: '칼타이밍 테스트 — 왕복하는 바늘 딱 멈추기, 5판 | 모난돌 플레이',
   description: '좌우로 왕복하는 바늘을 노란 표시 위에 정확히 멈추는 칼타이밍 테스트. 5판 약 20초, 오차 1.5% 안이면 만점. 속도와 위치가 같은 도전 링크로 친구와 붙습니다.',
   tagline: '왔다 갔다 하는 바늘을 노란 표시에 딱. 오차 1.5% 안이면 칼타이밍입니다.',

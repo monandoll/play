@@ -2,15 +2,14 @@
 import Base from '../layouts/Base.astro';
 import { SITE_NAME, url, absUrl, ADS } from '../lib/site';
 import { AGE_BANDS } from '../lib/age';
-import { mascotSvg } from '../lib/mascot';
 import type { TestConfig, BundleConfig } from '../lib/types';
 import type { Boot } from '../lib/shell';
 interface Props {
-  c: TestConfig | BundleConfig; path: string; steps: { slug: string; title: string }[];
+  c: TestConfig | BundleConfig; path: string; steps: { slug: string; title: string }[]; label: string;
   crumb: { name: string; href: string }; next?: { href: string; title: string; tagline: string };
   related?: { href: string; title: string; note: string }[];
 }
-const { c, path, steps, crumb, next, related = [] } = Astro.props;
+const { c, path, steps, crumb, next, related = [], label } = Astro.props;
 const pageUrl = absUrl(path, Astro.site);
 const boot: Boot = {
   id: c.slug, title: c.title, maxScore: c.maxScore, grades: c.grades, steps, types: 'types' in c ? c.types : undefined,
@@ -26,24 +25,23 @@ const jsonld = [
 const pct = (m: number) => Math.round(m * c.maxScore);
 ---
 <Base title={c.seoTitle} description={c.description} path={path} ogImage={`/og/${c.slug}.png`} jsonld={jsonld}>
-  <nav class="crumbs" aria-label="위치"><a href={url('/')}>전체</a> › <a href={url(crumb.href)}>{crumb.name}</a></nav>
-  <p class="eyebrow"><span>{c.duration}</span>{c.needs && <span>{c.needs}</span>}<span>로그인 없음</span></p>
-  <h1><span class="hl">{c.title}</span> <span aria-hidden="true">{c.emoji}</span></h1>
+  <p class="form-no"><span><a href={url('/')}>기록부</a> › <a href={url(crumb.href)}>{crumb.name}</a></span><span>{label}</span></p>
+  <h1>{c.title}</h1>
+  <hr class="title-rule">
+  <p class="meta">{[c.duration, c.needs, '로그인 없음'].filter(Boolean).join(' · ')}</p>
   {c.lede.map((p, i) => <p class={i === 0 ? 'lede' : ''}>{p}</p>)}
 
-  <section class="stage" id="stage" data-boot={JSON.stringify(boot)} aria-label="테스트 화면">
+  <section class="stage" id="stage" data-boot={JSON.stringify(boot)} aria-label="측정란">
     <div class="idle">
       <p class="versus" data-versus hidden></p>
-      <p class="bubble">{c.tagline}</p>
-      <Fragment set:html={mascotSvg('hi', 120)} />
-      <button class="btn primary big" data-start disabled>시작! <kbd>SPACE</kbd></button>
+      <p class="what">{c.tagline}</p>
+      <div class="row"><button class="btn primary big" data-start disabled>측정 시작</button><kbd>SPACE</kbd></div>
+      <p class="note">끝나면 점수와 게임 나이대, 같은 문제로 붙는 도전 링크가 나옵니다.</p>
+      <noscript><p class="note">측정란은 자바스크립트가 켜져 있어야 열립니다. 규칙과 점수 기준은 아래에서 읽을 수 있습니다.</p></noscript>
     </div>
-    <p class="note">{c.needs ? c.needs + ' · ' : ''}{c.duration} · 끝나면 점수, 게임 나이대, 도전 링크가 나옵니다</p>
-    <noscript><p class="note">게임 화면은 자바스크립트가 켜져 있어야 열립니다. 규칙과 점수 기준은 아래에서 읽을 수 있습니다.</p></noscript>
   </section>
   {ADS.enabled && <div class="adslot" data-ad="idle"></div>}
 
-  <div class="panel">
   <h2 id="rules">규칙</h2>
   <ol>{c.rules.map((x) => <li>{x}</li>)}</ol>
 
@@ -57,7 +55,7 @@ const pct = (m: number) => Math.round(m * c.maxScore);
   <ul>{c.scoring.map((x) => <li>{x}</li>)}</ul>
   <h3>등급</h3>
   <table>
-    <thead><tr><th>점수</th><th>등급</th><th>한 줄</th></tr></thead>
+    <thead><tr><th>점수</th><th>등급</th><th>돌쌤 의견</th></tr></thead>
     <tbody>{c.grades.map((g, i) => <tr><td class="num">{g.min} ~ {i === 0 ? c.maxScore : c.grades[i - 1].min - 1}</td><td>{g.name}</td><td>{g.line}</td></tr>)}</tbody>
   </table>
   <h3 id="age">게임 나이대</h3>
@@ -79,10 +77,8 @@ const pct = (m: number) => Math.round(m * c.maxScore);
   <h2 id="faq">자주 묻는 질문</h2>
   {c.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
 
-  </div>
-
-  {next && <a class="next" href={url(next.href)}><small>다음 테스트</small><strong>{next.title} →</strong><small>{next.tagline}</small></a>}
-  <p class="meta-line">마지막 수정 <time datetime={c.updated}>{c.updated}</time> · <a href={url(crumb.href)}>{crumb.name}</a></p>
+  {next && <a class="next" href={url(next.href)}><span><small>다음 종목</small><br><strong>{next.title}</strong></span><small>{next.tagline}</small></a>}
+  <p class="meta-line">마지막 수정 <time datetime={c.updated}>{c.updated}</time> · <a href={url(crumb.href)}>{crumb.name}</a> · <a href={url('/')}>기록부로</a></p>
 </Base>
 <script>
   import { boot } from '../lib/shell';

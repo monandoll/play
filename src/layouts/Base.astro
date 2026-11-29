@@ -25,18 +25,18 @@ const og = absUrl(ogImage, Astro.site);
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fff4dc">
+<meta name="theme-color" content="#efe9dc">
+<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
-<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&display=swap">
 {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
 </head>
 <body class={bare ? 'bare' : ''}>
 {!bare && (
 <header class="top">
-  <a class="brand" href={url('/')}><span class="stone" aria-hidden="true"></span>{SITE_NAME}</a>
-  <nav aria-label="주요 메뉴"><a href={url('/me/')}>내 기록</a><a href={url('/streamer/')}>방송용</a></nav>
+  <a class="brand" href={url('/')}>{SITE_NAME}</a>
+  <nav aria-label="주요 메뉴"><a href={url('/')}>기록부</a><a href={url('/streamer/')}>방송에서 쓰기</a><a href={url('/about/')}>점수 원칙</a></nav>
 </header>
 )}
 <main><slot /></main>
@@ -44,7 +44,7 @@ const og = absUrl(ogImage, Astro.site);
 <footer class="foot">
   <p>{BRAND}이 만듭니다. 여기 점수는 재미용이며 실제 능력·건강·나이를 판정하지 않습니다.</p>
   <p><a href={url('/about/')}>소개와 점수 원칙</a> · <a href={url('/privacy/')}>개인정보 안내</a> · 문의 {CONTACT}</p>
-  <p class="biz">{BUSINESS_INFO}</p>
+  <p>{BUSINESS_INFO}</p>
 </footer>
 )}
 </body>

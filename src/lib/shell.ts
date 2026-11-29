@@ -8,7 +8,7 @@ import { track } from './events';
 import { drawCard } from './card';
 import { ageBand } from './age';
 import { combine } from '../bundles/combine';
-import { mascotSvg, moodFor } from './mascot';
+import { stampSvg, moodFor } from './mascot';
 
 export interface Boot {
   id: string; title: string; maxScore: number; grades: Grade[];
@@ -44,7 +44,7 @@ export function boot(stage: HTMLElement): void {
     const v = $(stage, '[data-versus]');
     if (v && challenge?.score !== undefined) {
       v.hidden = false;
-      v.innerHTML = `<b>${esc(challenge.nick ?? '상대')}</b>님 기록 <b>${challenge.score}점</b>. 같은 문제로 붙습니다.`;
+      v.innerHTML = `도전장: <b>${esc(challenge.nick ?? '상대')}</b> 님 기록 <b>${challenge.score}점</b>. 같은 문제로 붙습니다.`;
     } else if (v && challenge) { v.hidden = false; v.textContent = '공유받은 문제로 시작합니다.'; }
     const start = $<HTMLButtonElement>(stage, '[data-start]');
     start.disabled = false;
@@ -84,16 +84,22 @@ export function boot(stage: HTMLElement): void {
 
     const showBetween = (i: number) => {
       const last = done[done.length - 1];
-      stage.innerHTML = `<div class="result" data-between><span class="badge">${i} / ${b.steps.length} 종목 끝</span>
-<p class="line">${esc(last.title)}</p><div class="score">${last.r.score}<small>/ 1000</small></div>
-<dl class="stats">${last.r.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('')}</dl>
-<div class="actions"><button class="btn primary wide big" data-next>다음: ${esc(b.steps[i].title)}</button></div></div>`;
+      stage.innerHTML = `<div class="result between" data-between>
+<p class="slip-head"><span>${i} / ${b.steps.length} 종목 끝 · ${esc(last.title)}</span><span>다음: ${esc(b.steps[i].title)}</span></p>
+<div class="slip-main"><div class="scorebox"><span class="lbl">점수</span><span class="score">${last.r.score}</span><span class="of">1000점 만점</span></div>
+<table class="slip-t"><tbody>${last.r.stats.map((s) => `<tr class="plain"><th>${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`).join('')}</tbody></table></div>
+<div class="after"><button class="btn primary big" data-next>다음 종목 시작</button><kbd>SPACE</kbd></div></div>`;
+      const nextBtn = $<HTMLButtonElement>(stage, '[data-next]');
+      const onKey = (e: KeyboardEvent) => { if (e.code === 'Space' && !e.repeat && nextBtn.isConnected) { e.preventDefault(); document.removeEventListener('keydown', onKey); nextBtn.click(); } };
+      document.addEventListener('keydown', onKey);
       $(stage, '[data-next]').addEventListener('click', () => { void run(i); }, { once: true });
     };
 
     const showInvalid = (r: GameResult, retry: () => void) => {
       ev('complete', { input, valid: false, score: 0, durationMs: Math.round(r.durationMs) });
-      stage.innerHTML = `<div class="result" data-invalid>${mascotSvg('dizzy', 110)}<p class="grade"><span>이번 판은 무효!</span></p><p class="line">${esc(r.invalidReason ?? '기록을 잴 수 없었어요.')}</p><div class="actions"><button class="btn primary wide" data-retry>${multi ? '이 종목 다시 하기' : '다시 하기'}</button></div></div>`;
+      stage.innerHTML = `<div class="result" data-invalid><p class="slip-head"><span>측정 무효</span><span>기록하지 않음</span></p>
+<p class="opinion"><span class="lbl">돌쌤 의견</span><span class="pen">${esc(r.invalidReason ?? '기록을 잴 수 없었어요.')}</span></p>
+<div class="after"><button class="btn primary" data-retry>${multi ? '이 종목 다시 하기' : '다시 하기'}</button></div></div>`;
       $(stage, '[data-retry]').addEventListener('click', retry, { once: true });
     };
 
@@ -126,22 +132,23 @@ export function boot(stage: HTMLElement): void {
     const first = store.get(`mnd_first_${b.id}`);
     if (first === null) store.set(`mnd_first_${b.id}`, String(x.score));
     if (x.score > Number(store.get(`mnd_best_${b.id}`) ?? -1)) store.set(`mnd_best_${b.id}`, String(x.score));
+    const mood = moodFor(x.score, b.maxScore);
     stage.innerHTML = `<div class="result" data-result data-score="${x.score}">
-<span class="badge" data-attempt>${x.attempt === 1 ? '첫 판 기록' : x.attempt + '번째 판'} · ${input === 'touch' ? '터치' : '마우스'}</span>
-<div><div class="sheet"><div class="score"><span data-count>${x.score}</span><small>/ ${b.maxScore}</small></div>
-<p class="stamp"><span><small>게임 나이대</small><b data-age>${esc(age)}</b></span></p></div></div>
-<p class="grade"><span>${esc(headline)}</span></p>${x.typeName ? `<p class="line">등급 ${esc(g.name)}</p>` : ''}
-<div class="says">${mascotSvg(moodFor(x.score, b.maxScore), 84)}<p class="bubble">${esc(line)}</p></div>${vsHtml}
-<dl class="stats">${x.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('')}</dl>
-<div class="field"><label for="nick">닉네임</label><input id="nick" maxlength="12" autocomplete="off" placeholder="도전 링크에 표시돼요" value="${esc(store.get('mnd_nick') ?? '')}"></div>
-<div class="actions">
-<button class="btn primary wide" data-link>⚔️ 도전 링크 복사 — 같은 문제로 붙기</button>
-<button class="btn" data-save>🖼️ 기록표 저장</button>
-<button class="btn" data-share>📤 공유</button>
-<button class="btn" data-same>같은 문제 다시</button>
-<button class="btn mint" data-again>새 문제로 다시</button>
-</div><p class="toast" role="status" data-toast></p>
-<p class="fine">게임 나이대는 점수에 붙인 재미용 이름표예요. 실제 나이와는 관계없어요.</p></div>`;
+<p class="slip-head"><span>${esc(b.title)} 측정 결과</span><span data-attempt>${x.attempt === 1 ? '첫 판 기록' : x.attempt + '번째 판'} · ${input === 'touch' ? '터치' : '마우스'}</span></p>
+<div class="slip-main"><div class="scorebox"><span class="lbl">점수</span><span class="score" data-count>${x.score}</span><span class="of">${b.maxScore}점 만점</span></div>
+<table class="slip-t"><tbody>
+<tr><th>게임 나이대</th><td><span class="pen" data-age>${esc(age)}</span></td></tr>
+<tr><th>${x.typeName ? '유형' : '등급'}</th><td><span class="pen" data-grade>${esc(headline)}</span></td></tr>
+${x.typeName ? `<tr class="plain"><th>등급</th><td>${esc(g.name)}</td></tr>` : ''}
+${x.stats.map((s) => `<tr class="plain"><th>${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`).join('')}
+</tbody></table>
+<div class="seal" aria-hidden="true">${stampSvg(mood, 96)}</div></div>
+<p class="opinion"><span class="lbl">돌쌤 의견</span><span class="pen">${esc(line)}</span></p>${vsHtml}
+<div class="after"><button class="btn primary" data-link>도전 링크 복사</button>
+<label class="field">이름 <input id="nick" maxlength="12" autocomplete="off" placeholder="링크에 표시" value="${esc(store.get('mnd_nick') ?? '')}"></label></div>
+<div class="more"><button class="btn text" data-save>기록표 이미지 저장</button><button class="btn text" data-share>공유</button><button class="btn text" data-same>같은 문제 다시</button><button class="btn text" data-again>새 문제로 다시</button></div>
+<p class="toast" role="status" data-toast></p>
+<p class="fine">도전 링크로 들어온 사람은 같은 문제를 풉니다. 게임 나이대는 재미용 이름표이고 실제 나이와는 관계없습니다.</p></div>`;
     countUp($<HTMLElement>(stage, '[data-count]'), x.score);
     const toast = (m: string) => { $(stage, '[data-toast]').textContent = m; };
     const nickEl = $<HTMLInputElement>(stage, '#nick');
@@ -153,7 +160,7 @@ export function boot(stage: HTMLElement): void {
     nickEl.addEventListener('change', () => { if (nickEl.value.trim() && !cleanNickname(nickEl.value).ok) toast('이 닉네임은 쓸 수 없어요. 다른 걸로 적어 주세요.'); });
     $(stage, '[data-link]').addEventListener('click', async () => {
       const l = link(); stage.dataset.lastLink = l;
-      try { await navigator.clipboard.writeText(l); toast('도전 링크를 복사했어요. 채팅창에 붙여 넣으세요.'); }
+      try { await navigator.clipboard.writeText(l); toast('도전 링크를 복사했어요. 채팅창이나 메신저에 붙여 넣으세요.'); }
       catch { toast('복사가 막혀 있어요. 아래 주소를 직접 복사하세요: ' + l); }
       ev('share', { via: 'link' });
     });

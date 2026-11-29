@@ -1,4 +1,6 @@
 .tk-field{position:absolute;inset:0;cursor:crosshair;touch-action:none}
-.tk-hud{position:absolute;top:10px;left:14px;margin:0;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
-.tk-dot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:var(--coral);border:3px solid var(--ink);pointer-events:none}
-.tk-dot.is-on{background:var(--mint)}
+.tk-hud{position:absolute;top:8px;right:12px;margin:0;font:600 13px var(--mono);color:var(--ink-2);pointer-events:none}
+.tk-dot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--red);background:#fff;pointer-events:none}
+.tk-dot::after{content:"";position:absolute;inset:38%;border-radius:50%;background:var(--red)}
+.tk-dot.is-on{border-color:var(--ok);background:rgba(29,127,72,.14)}
+.tk-dot.is-on::after{background:var(--ok)}
