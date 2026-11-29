@@ -81,6 +81,7 @@
 ## 검색 등록
 
 - Google Search Console: `https://monandoll.github.io/play/` 속성, 소유 확인은 `public/googlebe03aa419ece2a7f.html`. 이 파일을 지우지 않는다.
+- 네이버 서치어드바이저: 루트 `https://monandoll.github.io`로 등록(하위 경로는 받지 않는다). 소유 확인 파일은 루트 저장소 `monandoll/monandoll.github.io`의 `naver2af06521159785d8c262755d4b7776be.html`. 지우지 않는다.
 - 새 페이지를 올리면 sitemap은 자동으로 갱신된다. 색인 요청은 오너 승인 뒤에 한다.
 
 ## 명령

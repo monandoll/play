@@ -9,7 +9,7 @@
 | 3 | 효과음 크기와 느낌을 확인한다 | 들어 볼 수 없어서 음량을 감으로 정했다 |
 | 4 | 이전 커밋 기록에 남은 스트리머 메일 주소를 지울지 정한다 | 최신 파일에서는 가렸지만 기록에 남아 있다. 지우려면 강제 푸시가 필요하다 |
 | 5 | (끝) Google Search Console 등록·소유 확인·sitemap 제출 완료(2026-11-30). 며칠 뒤 Sitemaps 화면에서 상태가 "성공"으로 바뀌었는지 본다 | [measurement-log.md](measurement-log.md) |
-| 6 | 네이버 서치어드바이저 "사이트 소유확인" 화면(https://searchadvisor.naver.com/console/verify?site=https%3A%2F%2Fmonandoll.github.io)에서 **소유확인 → 보안 문자 입력 → 확인**을 직접 누른다. 확인 파일은 이미 올라가 있다. 끝나면 sitemap(`play/sitemap-index.xml`) 제출은 대신 할 수 있다 | 네이버 색인 |
+| 6 | (끝) 네이버 서치어드바이저 등록·소유확인·sitemap 제출 완료(2026-11-30). 며칠 뒤 "리포트"에서 수집 현황을 본다 | [measurement-log.md](measurement-log.md) |
 | 7 | `monandoll.github.io` 루트 저장소 robots.txt에 `Sitemap: https://monandoll.github.io/play/sitemap-index.xml` 추가 승인 | robots.txt는 도메인 루트 것만 읽힌다 |
 | 8 | 키워드 도구로 "사플 테스트" 등 검색량 확인 | 수요 점수가 [가정] |
 | 9 | (끝) 사업자 없이 운영하기로 결정(2026-11-30). 사업자 표기를 지웠고 문의처는 저장소 문의 게시판으로 연결했다. 다른 문의처(전용 메일 등)를 원하면 알려 준다 | — |
