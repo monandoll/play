@@ -8,6 +8,7 @@ concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   check:
     runs-on: ubuntu-latest
+    env: { ADMIN_PATH: '${{ secrets.ADMIN_PATH }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

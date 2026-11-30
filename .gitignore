@@ -14,3 +14,5 @@ docs/marketing/private/
 # 로컬 서버 비밀값, 관리자 토큰
 worker/.dev.vars
 .admin-token
+.admin-path
+.admin-url

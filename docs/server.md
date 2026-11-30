@@ -23,7 +23,7 @@ Cloudflare Worker + D1. 코드는 `worker/`. 사이트는 GitHub Pages에 그대
 
 ## 대시보드
 
-`/admin/`. 검색에 안 잡히고(noindex, sitemap 제외) 사이트 어디에도 링크하지 않는다. 관리자 토큰을 넣어야 숫자가 보인다. 토큰은 브라우저 탭을 닫으면 지워진다(sessionStorage).
+주소는 저장소에 적지 않는다. 빌드 때 저장소 비밀값 `ADMIN_PATH`로 정하고(로컬 기본값 `/console/`), 실제 주소는 git에 올리지 않는 `.admin-url`에 있다. 검색에 안 잡히고(noindex, sitemap 제외) 사이트 어디에도 링크하지 않는다. 관리자 토큰을 넣어야 숫자가 보인다. 토큰은 브라우저 탭을 닫으면 지워진다(sessionStorage).
 
 ## 켜는 순서
 

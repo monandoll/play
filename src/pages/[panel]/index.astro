@@ -3,9 +3,14 @@ import Base from '../../layouts/Base.astro';
 import { TESTS } from '../../tests/registry';
 import { BUNDLES } from '../../bundles/registry';
 import { SITE_NAME, API_BASE, url } from '../../lib/site';
+// 주소는 저장소에 적지 않는다: 빌드 때 ADMIN_PATH(저장소 비밀값)로 정한다. 없으면 로컬용 기본값
+const panelPath = () => (process.env.ADMIN_PATH || 'console').replace(/[^a-z0-9-]/gi, '');
+export function getStaticPaths() {
+  return [{ params: { panel: (process.env.ADMIN_PATH || 'console').replace(/[^a-z0-9-]/gi, '') } }];
+}
 const titles = Object.fromEntries([...TESTS, ...BUNDLES].map((c) => [c.slug, c.title]));
 ---
-<Base title={`관리자 | ${SITE_NAME}`} description="관리자용 접속 현황." path="/admin/" noindex>
+<Base title={`관리자 | ${SITE_NAME}`} description="관리자용 접속 현황." path={`/${panelPath()}/`} noindex>
   <p class="path"><span><a href={url('/')}>GAME SELECT</a> › 관리자</span><span data-stamp></span></p>
   <h1>접속 현황</h1>
   <div id="adm" data-api={API_BASE} data-titles={JSON.stringify(titles)}>

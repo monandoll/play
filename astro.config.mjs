@@ -10,5 +10,5 @@ export default defineConfig({
   base: BASE,
   trailingSlash: 'always',
   build: { inlineStylesheets: 'always' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/obs/') && !page.includes('/admin/') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/obs/') && !page.includes(`/${(process.env.ADMIN_PATH || 'console').replace(/[^a-z0-9-]/gi, '')}/`) })],
 });
