@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE_NAME, url, absUrl, ADS, EVENTS_ENDPOINT } from '../lib/site';
+import { SITE_NAME, url, absUrl, ADS, EVENTS_ENDPOINT, API_BASE } from '../lib/site';
 import { AGE_BANDS } from '../lib/age';
 import type { TestConfig, BundleConfig } from '../lib/types';
 import type { Boot } from '../lib/shell';
@@ -13,7 +13,7 @@ const { c, path, steps, crumb, next, related = [], label } = Astro.props;
 const pageUrl = absUrl(path, Astro.site);
 const boot: Boot = {
   id: c.slug, title: c.title, maxScore: c.maxScore, grades: c.grades, steps, types: 'types' in c ? c.types : undefined,
-  pageUrl, siteName: SITE_NAME, siteUrl: absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$/, ''), eventsEndpoint: EVENTS_ENDPOINT,
+  pageUrl, siteName: SITE_NAME, siteUrl: absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$/, ''), eventsEndpoint: EVENTS_ENDPOINT, apiBase: API_BASE,
 };
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
@@ -42,6 +42,19 @@ const pct = (m: number) => Math.round(m * c.maxScore);
   {ADS.enabled && <div class="adslot" data-ad="idle"></div>}
 
   <div class="doc">
+  {API_BASE && (<>
+  <h2 id="rank">순위표</h2>
+  <div class="board" data-board data-api={API_BASE} data-id={c.slug}>
+    <p class="board-bar">
+      <span role="group" aria-label="기간"><button class="btn text" type="button" data-period="all" aria-pressed="true">전체</button><button class="btn text" type="button" data-period="week" aria-pressed="false">최근 7일</button></span>
+      <span role="group" aria-label="입력 방식"><button class="btn text" type="button" data-input="mouse" aria-pressed="true">마우스·키보드</button><button class="btn text" type="button" data-input="touch" aria-pressed="false">터치</button></span>
+    </p>
+    <p class="fine" data-room hidden></p>
+    <table><thead><tr><th>순위</th><th>이름</th><th>점수</th><th>올린 날</th></tr></thead>
+      <tbody data-rows><tr><td class="empty" colspan="4">순위표를 불러오는 중입니다.</td></tr></tbody></table>
+    <p class="fine">한 판 끝내고 결과 화면에서 이름을 적은 뒤 <strong>순위 등록</strong>을 누르면 올라갑니다. 순위표의 점수는 브라우저가 보낸 값이 아니라 서버가 입력 기록으로 다시 계산한 값입니다. 같은 이름은 가장 높은 기록 한 줄만 보입니다.</p>
+  </div>
+  </>)}
   <h2 id="rules">규칙</h2>
   <ol>{c.rules.map((x) => <li>{x}</li>)}</ol>
 
@@ -84,6 +97,9 @@ const pct = (m: number) => Math.round(m * c.maxScore);
 </Base>
 <script>
   import { boot } from '../lib/shell';
+  import { mountBoard } from '../lib/board';
   const stage = document.getElementById('stage');
   if (stage) boot(stage);
+  const board = document.querySelector<HTMLElement>('[data-board]');
+  if (board) mountBoard(board);
 </script>

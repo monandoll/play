@@ -2,10 +2,15 @@
  * 모난돌 플레이 서버 (Cloudflare Workers + D1).
  *   POST /e                접속 이벤트 받기(방문·시작·완료·공유)
  *   GET  /admin/summary    관리자 대시보드용 집계 (Authorization: Bearer <ADMIN_TOKEN>)
- *   POST /rank, GET /rank  순위(화면에는 아직 붙이지 않았다)
+ *   POST /session          게임을 시작할 때 서명된 세션을 내준다
+ *   POST /rank             순위 등록. 점수는 받지 않고 입력 기록으로 서버가 다시 계산한다
+ *   GET  /rank             순위표(같은 이름은 최고 기록 한 줄)
+ *   POST /admin/rank/delete 순위 기록 삭제(관리자)
  * IP 주소는 저장하지 않는다. 하루짜리 해시만 방문자 수 세기와 횟수 제한에 쓴다.
  */
-import { validateSubmission, allowByRate, RATE } from './validate';
+import { validateSubmission, validateSessionRequest, checkElapsed, allowByRate, RATE } from './validate';
+import { rescoreAny } from './rescore';
+import { signSession, verifySession } from './session';
 import { validateEvent, deviceOf, isStreamerSignal, kstDay } from './events';
 
 interface Env { DB: D1Database; ALLOW_ORIGIN: string; SALT: string; ADMIN_TOKEN: string; }
@@ -55,7 +60,7 @@ export default {
       const days = Math.min(90, Math.max(1, Number(url.searchParams.get('days')) || 14));
       const since = kstDay(now - (days - 1) * 86_400_000);
       const q = <T>(sql: string, ...b: unknown[]) => env.DB.prepare(sql).bind(...b).all<T>().then((r) => r.results);
-      const [byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent, live] = await Promise.all([
+      const [byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent, live, ranks] = await Promise.all([
         q(`SELECT day, COUNT(DISTINCT who) AS visitors, SUM(name='visit') AS visits, SUM(name='start') AS starts, SUM(name='complete') AS completes, SUM(name='share') AS shares, COUNT(DISTINCT CASE WHEN streamer=1 THEN who END) AS streamer_visitors FROM events WHERE day >= ? GROUP BY day ORDER BY day DESC`, since),
         q(`SELECT slug, COUNT(DISTINCT who) AS visitors, SUM(name='start') AS starts, SUM(name='complete' AND valid=1) AS completes, SUM(name='share') AS shares, ROUND(AVG(CASE WHEN name='complete' AND valid=1 THEN score END)) AS avg_score, MAX(CASE WHEN name='complete' AND valid=1 THEN score END) AS top_score FROM events WHERE day >= ? GROUP BY slug ORDER BY starts DESC`, since),
         q(`SELECT source, detail, COUNT(DISTINCT who) AS visitors, COUNT(*) AS events FROM events WHERE day >= ? AND name='visit' GROUP BY source, detail ORDER BY visitors DESC LIMIT 40`, since),
@@ -65,27 +70,60 @@ export default {
         q(`SELECT nick, MAX(at) AS last_at, COUNT(*) AS shares, GROUP_CONCAT(DISTINCT slug) AS games, MAX(score) AS top_score FROM events WHERE day >= ? AND nick <> '' GROUP BY nick ORDER BY last_at DESC LIMIT 60`, since),
         q(`SELECT at, who, name, slug, source, detail, input, score, valid, via, nick, country, device, streamer FROM events ORDER BY at DESC LIMIT 150`),
         q(`SELECT COUNT(DISTINCT who) AS visitors FROM events WHERE at > ?`, now - 5 * 60_000),
+        q(`SELECT n, id, nick, score, input, room, who, at FROM ranks ORDER BY at DESC LIMIT 100`),
       ]);
-      return json({ now, today, days, live: (live[0] as { visitors: number } | undefined)?.visitors ?? 0, byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent }, 200, origin);
+      return json({ now, today, days, live: (live[0] as { visitors: number } | undefined)?.visitors ?? 0, byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent, ranks }, 200, origin);
+    }
+
+    if (url.pathname === '/admin/rank/delete' && req.method === 'POST') {
+      const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+      if (!sameToken(token, env.ADMIN_TOKEN ?? '')) return json({ error: 'auth' }, 401, origin);
+      const body = await req.json().catch(() => null) as { n?: unknown } | null;
+      if (!Number.isInteger(body?.n)) return json({ error: 'shape' }, 400, origin);
+      await env.DB.prepare('DELETE FROM ranks WHERE n = ?').bind(body!.n).run();
+      return json({ ok: true }, 200, origin);
+    }
+
+    if (url.pathname === '/session' && req.method === 'POST') {
+      if (req.headers.get('origin') !== origin) return json({ error: 'origin' }, 403, origin);
+      const text = await req.text();
+      let body: unknown = null; try { body = text.length <= 200 ? JSON.parse(text) : null; } catch { /* 아래에서 거부 */ }
+      const s = validateSessionRequest(body);
+      if (!s) return json({ error: 'shape' }, 400, origin);
+      return json({ t: now, sig: await signSession(env.SALT, s.id, s.seed, now) }, 200, origin);
     }
 
     if (url.pathname === '/rank' && req.method === 'POST') {
       if (req.headers.get('origin') !== origin) return json({ error: 'origin' }, 403, origin);
-      const v = validateSubmission(await req.json().catch(() => null));
+      const text = await req.text();
+      if (text.length > 12_000) return json({ error: 'size' }, 413, origin);
+      let body: unknown = null; try { body = JSON.parse(text); } catch { /* 아래에서 거부 */ }
+      const v = validateSubmission(body);
       if (!v.ok) return json({ error: v.reason }, 400, origin);
+      const s = v.value, elapsed = now - s.t;
+      if (!(await verifySession(env.SALT, s.id, s.seed, s.t, s.sig))) return json({ error: 'session' }, 400, origin);
+      const time = checkElapsed(s.id, elapsed);
+      if (time !== 'ok') return json({ error: time }, 400, origin);
+      // 점수는 서버가 입력 기록으로 다시 계산한다
+      const score = rescoreAny(s.id, s.seed, s.steps, elapsed);
+      if (score === null) return json({ error: 'record' }, 400, origin);
       const who = await dayKey(ip, ua, today, env.SALT);
       const recent = await env.DB.prepare('SELECT at FROM ranks WHERE who = ? AND at > ?').bind(who, now - RATE.windowMs).all<{ at: number }>();
       if (!allowByRate(recent.results.map((r) => r.at), now)) return json({ error: 'rate' }, 429, origin);
-      const s = v.value;
-      await env.DB.prepare('INSERT INTO ranks (id, score, duration_ms, nick, input, seed, room, who, at) VALUES (?,?,?,?,?,?,?,?,?)').bind(s.id, s.score, Math.round(s.durationMs), s.nick, s.input, s.seed, s.room, who, now).run();
-      return json({ ok: true }, 201, origin);
+      // 세션 하나로는 한 번만 올릴 수 있다(sig에 고유 색인)
+      const used = await env.DB.prepare('SELECT n FROM ranks WHERE sig = ?').bind(s.sig).first<{ n: number }>();
+      if (used) return json({ error: 'used' }, 409, origin);
+      try {
+        await env.DB.prepare('INSERT INTO ranks (id, score, duration_ms, nick, input, seed, room, who, at, sig, raw) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind(s.id, score, elapsed, s.nick, s.input, s.seed, s.room, who, now, s.sig, JSON.stringify(s.steps).slice(0, 12_000)).run();
+      } catch { return json({ error: 'used' }, 409, origin); }
+      const above = await env.DB.prepare('SELECT COUNT(*) AS n FROM (SELECT nick FROM ranks WHERE id = ? AND input = ? AND nick <> ? GROUP BY nick HAVING MAX(score) > ?)').bind(s.id, s.input, s.nick, score).first<{ n: number }>();
+      return json({ ok: true, score, place: (above?.n ?? 0) + 1 }, 201, origin);
     }
     if (url.pathname === '/rank' && req.method === 'GET') {
       const id = url.searchParams.get('id') ?? '', input = url.searchParams.get('input') === 'touch' ? 'touch' : 'mouse';
       const room = url.searchParams.get('room'), since = url.searchParams.get('period') === 'week' ? now - 7 * 86_400_000 : 0;
-      const st = room
-        ? env.DB.prepare('SELECT nick, score, at FROM ranks WHERE id = ? AND input = ? AND room = ? AND at > ? ORDER BY score DESC, at ASC LIMIT 50').bind(id, input, room, since)
-        : env.DB.prepare('SELECT nick, score, at FROM ranks WHERE id = ? AND input = ? AND at > ? ORDER BY score DESC, at ASC LIMIT 50').bind(id, input, since);
+      const cols = 'SELECT nick, MAX(score) AS score, MIN(at) AS at FROM ranks WHERE id = ? AND input = ? AND at > ?', tail = ' GROUP BY nick ORDER BY score DESC, at ASC LIMIT 50';
+      const st = room ? env.DB.prepare(cols + ' AND room = ?' + tail).bind(id, input, since, room) : env.DB.prepare(cols + tail).bind(id, input, since);
       return json({ rows: (await st.all()).results }, 200, origin);
     }
     return json({ error: 'not_found' }, 404, origin);

@@ -14,6 +14,7 @@ const game: GameModule = {
   mount(stage, ctx) {
     const waves = makeWaves(ctx.seed);
     const results: WaveScore[] = [];
+    const answers: [number | null, number][] = [];
     const leave = watchLeave();
     let dead = false, idx = -1, t0 = 0, open = false, started = 0, audioFailed = false, lives = LIVES, score = 0, limit = 0, timer = 0;
     const sound = (az: number, friendly: boolean) => { try { friendly ? playSteps(getAudio(), az, 4, 0.16, FRIEND_PITCH) : playSteps(getAudio(), az); } catch (e) { audioFailed = true; console.error('audio', e); } };
@@ -60,7 +61,7 @@ const game: GameModule = {
     function answer(dir: number | null) {
       if (!open || dead) return;
       open = false; delete wrap.dataset.open; clearTimeout(limit);
-      const w = waves[idx], r = scoreWave(w, dir, performance.now() - t0);
+      const w = waves[idx], ms = performance.now() - t0, r = scoreWave(w, dir, ms); answers.push([dir, ms]);
       results.push(r); score += r.points; if (r.lifeLost) lives--; sfx(r.lifeLost ? 'bad' : r.kind === 'void' ? 'click' : 'ok');
       btns.forEach((b) => (b.disabled = true));
       btns[w.dir].classList.add(w.friendly ? 'is-friend' : 'is-target');
@@ -72,7 +73,7 @@ const game: GameModule = {
     }
     function finish() {
       const s = summarize(results, leave.left(), audioFailed);
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { answers }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '버틴 웨이브', value: `${s.waves} / ${WAVES}` }, { label: '정확히 막음', value: `${s.blocks}번` }, { label: '남은 목숨', value: `${s.livesLeft}개` }] });
     }
     return { destroy() { dead = true; open = false; clearTimeout(timer); clearTimeout(limit); document.removeEventListener('keydown', onKey); leave.stop(); wrap.remove(); } };

@@ -1,10 +1,13 @@
 -- 순위표. IP, 기기 식별자, 메일은 저장하지 않는다. who는 날짜별 해시(횟수 제한용).
+-- score는 서버가 raw(입력 기록)로 다시 계산한 값이다. sig는 한 번만 쓸 수 있는 세션 서명.
 CREATE TABLE IF NOT EXISTS ranks (
   n INTEGER PRIMARY KEY AUTOINCREMENT,
   id TEXT NOT NULL, score INTEGER NOT NULL, duration_ms INTEGER NOT NULL,
   nick TEXT NOT NULL, input TEXT NOT NULL, seed INTEGER NOT NULL, room TEXT,
-  who TEXT NOT NULL, at INTEGER NOT NULL
+  who TEXT NOT NULL, at INTEGER NOT NULL,
+  sig TEXT, raw TEXT
 );
+CREATE UNIQUE INDEX IF NOT EXISTS ranks_sig ON ranks (sig);
 CREATE INDEX IF NOT EXISTS ranks_board ON ranks (id, input, score DESC);
 CREATE INDEX IF NOT EXISTS ranks_room ON ranks (room, id, input, score DESC);
 CREATE INDEX IF NOT EXISTS ranks_who ON ranks (who, at);

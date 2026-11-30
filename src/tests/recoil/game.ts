@@ -49,7 +49,7 @@ const game: GameModule = {
     function finish() {
       if (dead) return; dead = true;
       const s = summarize({ hits, fired, left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { hits, fired }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '명중', value: `${s.hits} / ${s.total}발` }, { label: '쏜 발', value: `${fired}발` }, { label: '명중률', value: `${fired ? Math.round((hits / fired) * 100) : 0}%` }] });
     }
     raf = requestAnimationFrame(tick);

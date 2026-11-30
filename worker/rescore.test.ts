@@ -95,9 +95,9 @@ describe('서버 재계산: 범위와 시간', () => {
 
 describe('서버 재계산: 묶음', () => {
   it('종목별로 다시 계산해 평균한다(문제 번호는 종목마다 +1)', () => {
-    const steps = [{ hitTimes: Array(20).fill(300), misses: 0, voids: 0 }, { onMs: 7500, totalMs: 15000 }, { hitTimes: Array(10).fill(300), friendlyShots: 0, voids: 0 }];
-    const each = [rescore('flick', SEED, steps[0], LONG)!, rescore('track', SEED + 1, steps[1], LONG)!, rescore('iff', SEED + 2, steps[2], LONG)!];
-    expect(BUNDLE_STEPS.fps).toEqual(['flick', 'track', 'iff']);
+    const steps = [{ answers: saplRounds(SEED).map((d) => [d, 1000]) }, { times: [200, 210, 220, 230, 240, 250], mistakes: 1, voids: 0 }, { hitTimes: Array(20).fill(300), misses: 2, voids: 0 }];
+    const each = [rescore('sapl', SEED, steps[0], LONG)!, rescore('reaction', SEED + 1, steps[1], LONG)!, rescore('flick', SEED + 2, steps[2], LONG)!];
+    expect(BUNDLE_STEPS.fps).toEqual(['sapl', 'reaction', 'flick']);
     expect(rescoreAny('fps', SEED, steps, LONG)).toBe(Math.round((each[0] + each[1] + each[2]) / 3));
   });
   it('종목 수가 안 맞거나 한 종목이라도 거부되면 전체 거부', () => {

@@ -17,8 +17,17 @@ export interface Boot {
   steps: { slug: string; title: string }[];
   types?: Record<string, { name: string; line: string }>;
   pageUrl: string; siteName: string; siteUrl: string; eventsEndpoint: string;
+  /** 순위 서버 주소. 비어 있으면 순위 등록을 숨긴다. */
+  apiBase: string;
 }
 
+/** 순위 등록에 필요한 것: 서버가 내준 세션, 그 판의 문제 번호, 종목별 입력 기록 */
+interface RankTicket { session: Promise<{ t: number; sig: string } | null>; seed: number; steps: unknown[]; }
+const RANK_ERRORS: Record<string, string> = {
+  rate: '순위 등록은 10분에 5번까지예요. 잠시 뒤에 다시 눌러 주세요.',
+  used: '이 판은 이미 순위에 올렸어요.',
+  nick: '이 이름은 쓸 수 없어요. 다른 이름으로 적어 주세요.',
+};
 const games = import.meta.glob<{ default: GameModule }>('../tests/*/game.ts');
 const $ = <T extends HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -68,6 +77,11 @@ export function boot(stage: HTMLElement): void {
     stage.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
     const done: { slug: string; title: string; r: GameResult }[] = [];
     const t0 = performance.now();
+    // 서버에 "지금 시작했다"는 세션을 받아 둔다. 게임은 응답을 기다리지 않는다.
+    const api = b.apiBase.replace(/\/$/, ''), playSeed = seed;
+    const session: RankTicket['session'] | null = api
+      ? fetch(`${api}/session`, { method: 'POST', body: JSON.stringify({ id: b.id, seed: playSeed }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      : null;
 
     const run = async (i: number) => {
       const step = b.steps[i];
@@ -116,13 +130,13 @@ export function boot(stage: HTMLElement): void {
       } else { score = done[0].r.score; stats = done[0].r.stats; }
       const durationMs = multi ? performance.now() - t0 : done[0].r.durationMs;
       ev('complete', { input, valid: true, score, durationMs: Math.round(durationMs) });
-      showResult({ score, stats, typeName, typeLine, attempt });
+      showResult({ score, stats, typeName, typeLine, attempt, rank: session ? { session, seed: playSeed, steps: done.map((d) => d.r.raw ?? null) } : null });
     };
 
     void run(0);
   }
 
-  function showResult(x: { score: number; stats: GameStat[]; typeName: string; typeLine: string; attempt: number }) {
+  function showResult(x: { score: number; stats: GameStat[]; typeName: string; typeLine: string; attempt: number; rank: RankTicket | null }) {
     const g = gradeOf(x.score);
     const age = ageBand(x.score, b.maxScore);
     const headline = x.typeName || g.name;
@@ -149,7 +163,7 @@ ${x.stats.map((s) => `<tr><th>${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`
 </tbody></table></div>
 <p class="opinion">${spriteSvg(mood, 56)}<span>${esc(line)}</span></p>${vsHtml}
 <div class="after"><button class="btn primary" data-link>도전 링크 복사</button>
-<label class="field">NAME <input id="nick" maxlength="12" autocomplete="off" placeholder="이름" value="${esc(store.get('mnd_nick') ?? '')}"></label></div>
+<label class="field">NAME <input id="nick" maxlength="12" autocomplete="off" placeholder="이름" value="${esc(store.get('mnd_nick') ?? '')}"></label><button class="btn" data-submit-rank hidden>순위 등록</button></div>
 <div class="more"><button class="btn text" data-save>결과 이미지 저장</button><button class="btn text" data-share>공유</button><button class="btn text" data-same>같은 문제 다시</button><button class="btn text" data-again>새 문제로 다시</button></div>
 <p class="toast" role="status" data-toast></p>
 <p class="fine">도전 링크로 들어온 사람은 같은 문제를 풉니다. 게임 나이대는 재미용 이름표이고 실제 나이와는 관계없습니다.</p></div>`;
@@ -184,6 +198,27 @@ ${x.stats.map((s) => `<tr><th>${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`
         if (file && navigator.canShare?.({ files: [file] })) data.files = [file];
         await navigator.share(data); ev('share', { via: 'webshare', nick: nick() });
       } catch { /* 공유 창을 닫은 경우 */ }
+    });
+    const rankBtn = $<HTMLButtonElement>(stage, '[data-submit-rank]');
+    void x.rank?.session.then((s) => { if (s && rankBtn.isConnected) rankBtn.hidden = false; });
+    rankBtn.addEventListener('click', async () => {
+      const t = x.rank, s = await t?.session, n = nick();
+      if (!t || !s) return;
+      if (!n) { toast('순위에 올릴 이름을 NAME 칸에 적어 주세요.'); nickEl.focus(); return; }
+      rankBtn.disabled = true;
+      try {
+        const res = await fetch(`${b.apiBase.replace(/\/$/, '')}/rank`, { method: 'POST', body: JSON.stringify({ id: b.id, seed: t.seed, t: s.t, sig: s.sig, nick: n, input, room: challenge?.room ?? '', steps: t.steps }) });
+        const d: { score?: number; place?: number; error?: string } = await res.json().catch(() => ({}));
+        if (res.status === 201) {
+          rankBtn.textContent = '순위 등록 완료'; rankBtn.dataset.done = '1'; stage.dataset.rankScore = String(d.score);
+          toast(`순위에 올렸어요. 지금 ${d.place}위입니다(서버 계산 ${d.score}점).`);
+          ev('rank_submit', { input, score: d.score ?? 0 });
+          document.dispatchEvent(new CustomEvent('mnd:rank', { detail: { input } }));
+        } else {
+          rankBtn.disabled = d.error !== 'rate' && d.error !== 'nick';
+          toast(RANK_ERRORS[d.error ?? ''] ?? '이 기록은 서버에서 확인되지 않아 순위에 올릴 수 없어요.');
+        }
+      } catch { rankBtn.disabled = false; toast('서버에 닿지 못했어요. 잠시 뒤에 다시 눌러 주세요.'); }
     });
     $(stage, '[data-same]').addEventListener('click', () => play());
     $(stage, '[data-again]').addEventListener('click', () => { seed = randomSeed(); play(); });

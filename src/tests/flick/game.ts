@@ -45,8 +45,7 @@ const game: GameModule = {
     function finish() {
       if (dead) return; dead = true; clearTimeout(cap);
       const s = summarize({ hitTimes, misses, voids, left: leave.left() });
-      ctx.onDone({
-        score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { hitTimes, misses, voids }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '명중', value: `${s.hits} / ${TARGETS}` }, { label: '명중 중앙값', value: `${s.medianMs}ms` }, { label: '빗나감', value: `${s.misses}번` }],
       });
     }

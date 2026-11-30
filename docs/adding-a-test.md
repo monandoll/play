@@ -26,6 +26,7 @@
 | `game.ts` | `GameModule`. `mount(stage, ctx)`에서 화면을 만들고 끝나면 `ctx.onDone(result)`. 시간은 `onNextFrame`으로 시작 시각을 찍고 `event.timeStamp`로 끝을 잰다. `watchLeave()`로 탭 이탈을 본다 |
 | `game.css` | 게임 화면 스타일. 클래스 앞에 테스트 약어를 붙인다. 색은 `--fg`, `--dim`, `--line`, `--hl`, `--hl-soft`, `--red`, `--green`만 쓴다(AGENTS.md 디자인 절) |
 | `src/lib/limits.ts` | 한 줄 추가: 만점, 최소·최대 소요 시간(순위 서버 검증에 쓰인다) |
+| `worker/rescore.ts` | `RESCORERS`에 함수 하나: 게임이 `onDone`의 `raw`로 넘긴 입력 기록의 모양·범위를 확인하고 `summarize`로 점수를 다시 낸다. 문제 번호로 답을 다시 채점할 수 있으면 그렇게 한다. 서버를 바꿨으면 `cd worker && npx wrangler deploy` |
 
 `config.ts`를 두면 페이지(`/t/<slug>/`), 홈 카드, 분류 허브, sitemap, 오버레이, "다음 테스트" 링크가 자동으로 생긴다. 새 분류가 필요하면 `src/lib/categories.ts`에 추가한다.
 

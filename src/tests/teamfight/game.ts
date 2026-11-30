@@ -61,7 +61,7 @@ const game: GameModule = {
 
     function finish() {
       const s = summarize({ points, strikes, left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { points, strikes }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '버틴 판', value: `${s.rounds} / ${ROUNDS}` }, { label: '맞힌 판', value: `${s.correct}판` }, { label: '틀린 횟수', value: `${s.strikes} / ${STRIKES}` }] });
     }
     paint(); next();

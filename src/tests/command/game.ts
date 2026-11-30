@@ -56,7 +56,7 @@ const game: GameModule = {
     document.addEventListener('keydown', onKey);
     function finish() {
       const s = summarize({ points, left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { points }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '성공한 커맨드', value: `${s.success} / ${COMMANDS}` }, { label: '실패', value: `${fails} / ${STRIKES}` }, { label: '도달', value: `${points.length}번째` }] });
     }
     next();

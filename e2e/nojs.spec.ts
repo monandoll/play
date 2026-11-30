@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers';
 
 const pages = [
   { path: 't/sapl/', h1: '사플 테스트', must: ['규칙', '점수는 이렇게 계산합니다', '게임 나이대', '점수 올리는 법', '기기마다 다른 점', '자주 묻는 질문', '사플 테스트가 뭔가요?'] },

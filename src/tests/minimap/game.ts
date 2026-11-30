@@ -9,6 +9,7 @@ const game: GameModule = {
     const rounds = makeRounds(ctx.seed);
     const leave = watchLeave();
     const correct: number[] = [];
+    const allPicks: number[][] = [];
     let idx = -1, dead = false, timer = 0, picking = false, picks: number[] = [];
     const started = performance.now();
 
@@ -44,7 +45,7 @@ const game: GameModule = {
       status.textContent = `${picks.length} / ${rounds[idx].length}`;
       if (picks.length < rounds[idx].length) return;
       picking = false; grid.dataset.phase = 'reveal';
-      const n = countCorrect(rounds[idx], picks); correct.push(n); sfx(n === rounds[idx].length ? 'ok' : 'bad');
+      const n = countCorrect(rounds[idx], picks); correct.push(n); allPicks.push([...picks]); sfx(n === rounds[idx].length ? 'ok' : 'bad');
       const target = new Set(rounds[idx]);
       cells.forEach((c, k) => { c.disabled = true; if (target.has(k)) c.classList.add('is-dot'); if (picks.includes(k)) c.classList.add(target.has(k) ? 'is-right' : 'is-wrong'); });
       status.textContent = `${n} / ${rounds[idx].length}칸 맞혔어요`;
@@ -52,7 +53,7 @@ const game: GameModule = {
     }
     function finish() {
       const s = summarize({ correct, left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { picks: allPicks }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '맞힌 칸', value: `${s.got} / ${s.total}` }, { label: '다 맞힌 판', value: `${s.perfectRounds} / ${COUNTS.length}` }] });
     }
 

@@ -51,7 +51,7 @@ const game: GameModule = {
     function finish() {
       if (dead) return; dead = true;
       const s = summarize({ cleared, total: course.length, left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { cleared, total: course.length }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '넘은 허들', value: `${s.cleared} / ${s.total}` }, { label: '달린 시간', value: `${(Math.min(t, DURATION_MS) / 1000).toFixed(1)}초` }, { label: '남은 목숨', value: `${Math.max(0, lives)}개` }] });
     }
     raf = requestAnimationFrame((now) => { last = now; tick(now); });

@@ -44,6 +44,8 @@ export interface GameResult {
   invalidReason?: string;
   durationMs: number;
   stats: GameStat[];
+  /** 순위 등록 때 서버가 점수를 다시 계산할 입력 기록(각 게임의 summarize에 넣은 값) */
+  raw?: unknown;
 }
 export interface GameContext {
   seed: number;

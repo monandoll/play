@@ -13,6 +13,8 @@ const game: GameModule = {
   mount(stage, ctx) {
     const rounds = makeRounds(ctx.seed);
     const results: RoundScore[] = [];
+    /** 순위 등록 때 서버가 다시 채점할 입력 기록: [누른 방향, 걸린 시간] */
+    const answers: [number | null, number][] = [];
     const leave = watchLeave();
     const timers: number[] = [];
     let dead = false, idx = -1, t0 = 0, open = false, started = 0, audioFailed = false, limit = 0;
@@ -67,7 +69,7 @@ const game: GameModule = {
     function answer(dir: number | null) {
       if (!open || dead) return;
       open = false; clearTimeout(limit);
-      const r = scoreRound(rounds[idx], dir, performance.now() - t0);
+      const ms = performance.now() - t0, r = scoreRound(rounds[idx], dir, ms); answers.push([dir, ms]);
       results.push(r); sfx(r.kind === 'hit' || r.kind === 'near' ? 'ok' : 'bad');
       btns.forEach((b) => (b.disabled = true));
       btns[rounds[idx]].classList.add('is-target');
@@ -79,8 +81,7 @@ const game: GameModule = {
     function finish() {
       const s = summarize(results, leave.left());
       if (audioFailed) { s.valid = false; s.invalidReason = '이 기기에서는 소리를 낼 수 없어서 잴 수 없었어요. 다른 브라우저나 기기로 해 보세요.'; }
-      ctx.onDone({
-        score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { answers }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '정답', value: `${s.hits} / ${ROUNDS}` }, { label: '한 칸 옆', value: `${s.nears}번` }, { label: '앞뒤 착각', value: `${s.frontBack}번` }, { label: '응답 중앙값', value: `${(s.medianMs / 1000).toFixed(2)}초` }],
       });
     }

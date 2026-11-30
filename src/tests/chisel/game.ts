@@ -120,7 +120,7 @@ const game: GameModule = {
       const quota = QUOTAS[Math.min(day, DAYS - 1)];
       const s = summarize({ daysCleared: cleared, todayEarned: earned, quota, left: leave.left() });
       dead = true;
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { daysCleared: cleared, todayEarned: earned }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '넘긴 날', value: `${cleared} / ${DAYS}` }, { label: '마지막 날 납품', value: `${earned} / ${quota}` }, { label: '깨뜨린 돌', value: `${brokenCount}개` }, { label: '번 돈 합계', value: `${total}` }, { label: '산 도구', value: `${bought}개` }] });
     }
     const onKey = (e: KeyboardEvent) => {

@@ -29,6 +29,9 @@ const titles = Object.fromEntries([...TESTS, ...BUNDLES].map((c) => [c.slug, c.t
       <h2>닉네임을 남긴 사람</h2>
       <p class="fine">결과 화면에서 닉네임을 적고 도전 링크를 만들거나 공유한 경우에만 남습니다.</p>
       <div class="adm-scroll"><table id="t-nicks"></table></div>
+      <h2>순위 등록 최근 100건</h2>
+      <p class="fine">점수는 서버가 입력 기록으로 다시 계산한 값입니다. 그럴듯하게 지어낸 기록까지는 막지 못하므로, 수상한 줄은 여기서 지웁니다. 지우면 되돌릴 수 없습니다.</p>
+      <div class="adm-scroll"><table id="t-ranks"></table></div>
       <h2>날짜별</h2><div class="adm-scroll"><table id="t-days"></table></div>
       <h2>게임별</h2><div class="adm-scroll"><table id="t-games"></table></div>
       <h2>어디서 왔나</h2><div class="adm-scroll"><table id="t-sources"></table></div>
@@ -84,7 +87,8 @@ const titles = Object.fromEntries([...TESTS, ...BUNDLES].map((c) => [c.slug, c.t
       $('top').innerHTML = [['지금(5분 안)', d.live, true], ['오늘 방문자', today.visitors ?? 0], ['오늘 시작', today.starts ?? 0], ['오늘 완료', today.completes ?? 0], ['오늘 공유', today.shares ?? 0], ['오늘 스트리머 신호', today.streamer_visitors ?? 0, true], [`${d.days}일 완료 합계`, sum('completes')]].map(([k, v, hl]) => `<div><dt>${k}</dt><dd class="${hl ? 'hl' : ''}">${v}</dd></div>`).join('');
       table('t-streamers', ['마지막 접속', '경로', '한 게임', '완료', '최고 점수', '닉네임', '국가', '기기', '기록 수'], d.streamers, (r) => [time(Number(r.last_at)), src(String(r.source), String(r.detail)), esc(String(r.games ?? '').split(',').filter(Boolean).map(game).join(', ')) || '—', Number(r.completes ?? 0), r.top_score ?? '—', esc(r.nick) || '—', esc(r.country) || '—', esc(r.device), Number(r.events)]);
       table('t-nicks', ['닉네임', '마지막 공유', '공유 수', '게임', '최고 점수'], d.nicks, (r) => [esc(r.nick), time(Number(r.last_at)), Number(r.shares), esc(String(r.games ?? '').split(',').map(game).join(', ')), r.top_score ?? '—']);
-      table('t-days', ['날짜', '방문자', '방문', '시작', '완료', '공유', '스트리머 신호'], d.byDay, (r) => [esc(r.day), Number(r.visitors), Number(r.visits), Number(r.starts), Number(r.completes), Number(r.shares), Number(r.streamer_visitors)]);
+      table('t-ranks', ['시각', '게임', '이름', '점수', '입력', '방 코드', '방문자', ''], d.ranks ?? [], (r) => [time(Number(r.at)), esc(game(String(r.id))), esc(r.nick), Number(r.score), r.input === 'touch' ? '터치' : '마우스', esc(r.room) || '—', esc(r.who).slice(0, 6), `<button class="btn text" type="button" data-del="${Number(r.n)}" data-label="${esc(r.nick)} ${Number(r.score)}점">삭제</button>`]);
+      table('t-days',['날짜', '방문자', '방문', '시작', '완료', '공유', '스트리머 신호'], d.byDay, (r) => [esc(r.day), Number(r.visitors), Number(r.visits), Number(r.starts), Number(r.completes), Number(r.shares), Number(r.streamer_visitors)]);
       table('t-games', ['게임', '방문자', '시작', '완료', '완주율', '공유', '평균 점수', '최고 점수'], d.byGame, (r) => [esc(game(String(r.slug))), Number(r.visitors), Number(r.starts), Number(r.completes), Number(r.starts) ? `${Math.round((Number(r.completes) / Number(r.starts)) * 100)}%` : '—', Number(r.shares), r.avg_score ?? '—', r.top_score ?? '—']);
       table('t-sources', ['경로', '방문자', '방문 수'], d.bySource, (r) => [src(String(r.source), String(r.detail)), Number(r.visitors), Number(r.events)], (r) => (r.source === 'stream' || r.source === 'room' ? 'is-streamer' : ''));
       table('t-geo', ['구분', '값', '방문자'], [...(d.byCountry as Row[]).map((r) => ({ kind: '국가', v: r.country || '모름', n: r.visitors })), ...(d.byDevice as Row[]).map((r) => ({ kind: '기기', v: r.device, n: r.visitors }))], (r) => [esc(r.kind), esc(r.v), Number(r.n)]);
@@ -95,6 +99,16 @@ const titles = Object.fromEntries([...TESTS, ...BUNDLES].map((c) => [c.slug, c.t
   $('login').addEventListener('submit', (e) => { e.preventDefault(); const v = (document.getElementById('tok') as HTMLInputElement).value.trim(); if (v) { sessionStorage.setItem('mnd_admin', v); (document.getElementById('tok') as HTMLInputElement).value = ''; void load(); } });
   $('days').addEventListener('change', () => void load()); $('reload').addEventListener('click', () => void load());
   $('auto').addEventListener('change', schedule);
+  $('t-ranks').addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-del]');
+    if (!b || !confirm(`순위에서 지웁니다: ${b.dataset.label}\n되돌릴 수 없습니다.`)) return;
+    b.disabled = true;
+    try {
+      const res = await fetch(`${api.replace(/\/$/, '')}/admin/rank/delete`, { method: 'POST', headers: { authorization: `Bearer ${sessionStorage.getItem('mnd_admin') ?? ''}`, 'content-type': 'application/json' }, body: JSON.stringify({ n: Number(b.dataset.del) }) });
+      if (!res.ok) throw new Error(String(res.status));
+      void load();
+    } catch { b.disabled = false; $('msg').textContent = '지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; }
+  });
   $('logout').addEventListener('click', () => { sessionStorage.removeItem('mnd_admin'); $('view').hidden = true; $('login').hidden = false; $('msg').textContent = '토큰을 지웠습니다.'; });
   schedule(); void load();
 </script>

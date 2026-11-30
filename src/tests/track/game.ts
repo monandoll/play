@@ -45,7 +45,7 @@ const game: GameModule = {
     function finish() {
       if (dead) return; dead = true;
       const s = summarize({ onMs, totalMs, left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { onMs, totalMs }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '표적 위에 있던 시간', value: `${s.percent}%` }, { label: '붙어 있던 시간', value: `${(onMs / 1000).toFixed(1)}초` }, { label: '잰 시간', value: `${(totalMs / 1000).toFixed(1)}초` }] });
     }
 

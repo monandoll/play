@@ -47,7 +47,7 @@ const game: GameModule = {
     function finish() {
       if (dead) return; dead = true;
       const s = summarize({ ratios, left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { ratios }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '쌓은 층', value: `${s.floors} / ${FLOORS}` }, { label: '완벽하게 맞춘 층', value: `${s.perfects}층` }, { label: '남은 폭', value: `${Math.round((w / BASE_W) * 100)}%` }] });
     }
     wrap.dataset.floor = '0';

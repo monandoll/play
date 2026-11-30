@@ -1,4 +1,6 @@
-import { expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page, type BrowserContext } from '@playwright/test';
+import { validateSubmission } from '../worker/validate';
+import { rescoreAny } from '../worker/rescore';
 import { makeRounds as saplRounds } from '../src/tests/sapl/score';
 import { makeRounds as mapRounds } from '../src/tests/minimap/score';
 import { makeWaves } from '../src/tests/blackout/score';
@@ -7,6 +9,34 @@ import { makeRounds as fightRounds } from '../src/tests/teamfight/score';
 import { makeCommands } from '../src/tests/command/score';
 
 export const SEED = 4242;
+
+/**
+ * 가짜 순위 서버. 주소만 가로채고, 점수는 실제 서버와 같은 함수(worker/rescore.ts)로 다시 계산한다.
+ * 그래서 E2E가 게임을 끝낼 때마다 "화면 점수 = 서버가 입력 기록으로 계산한 점수"인지 확인된다.
+ */
+const cors = { 'access-control-allow-origin': '*' };
+async function installRankServer(context: BrowserContext) {
+  const rows: { id: string; input: string; nick: string; score: number; at: number }[] = [];
+  await context.route(/workers\.dev\/e$/,(route) => route.fulfill({ status: 201, headers: cors, json: { ok: true } }));
+  await context.route(/workers\.dev\/session$/,(route) => route.fulfill({ status: 200, headers: cors, json: { t: Date.now() - 20 * 60_000, sig: 'a'.repeat(32) } }));
+  await context.route(/workers\.dev\/rank(\?.*)?$/,async (route) => {
+    const req = route.request();
+    if (req.method() === 'GET') {
+      const q = new URL(req.url()).searchParams;
+      return route.fulfill({ status: 200, headers: cors, json: { rows: rows.filter((x) => x.id === q.get('id') && x.input === q.get('input')).sort((a, b) => b.score - a.score) } });
+    }
+    const v = validateSubmission(JSON.parse(req.postData() ?? 'null'));
+    if (!v.ok) return route.fulfill({ status: 400, headers: cors, json: { error: v.reason } });
+    const score = rescoreAny(v.value.id, v.value.seed, v.value.steps, Date.now() - v.value.t);
+    if (score === null) { console.log('[rank] 서버 재계산 거부', v.value.id, JSON.stringify(v.value.steps).slice(0, 400)); return route.fulfill({ status: 400, headers: cors, json: { error: 'record' } }); }
+    rows.push({ id: v.value.id, input: v.value.input, nick: v.value.nick, score, at: Date.now() });
+    return route.fulfill({ status: 201, headers: cors, json: { ok: true, score, place: 1 } });
+  });
+}
+export const test = base.extend<{ rankServer: void }>({
+  rankServer: [async ({ context }, use) => { await installRankServer(context); await use(); }, { auto: true }],
+});
+export { expect };
 
 export async function start(page: Page) {
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
@@ -59,6 +89,7 @@ export async function expectResult(page: Page) {
   await expect(r).toBeVisible({ timeout: 30_000 });
   const score = Number(await r.getAttribute('data-score'));
   await expect(page.locator('[data-age]')).not.toBeEmpty();
+  await expectServerAgrees(page, score);
   return score;
 }
 
@@ -125,16 +156,29 @@ export async function playTiming(page: Page) {
   }));
 }
 
-/** 암전 서바이벌: 적은 정확히 막고 아군은 지나가게 둔다. */
+/**
+ * 암전 서바이벌: 적은 정확히 막고 아군은 지나가게 둔다.
+ * 누르는 일은 페이지 안에서 한다: 테스트 프로세스에서 하나씩 보내면, 여러 테스트가 같이 돌 때
+ * 늦게 도착해 0.7초 창을 놓친다.
+ */
 export async function playBlackout(page: Page, seed: number) {
   await page.locator('[data-go]').click();
-  const waves = makeWaves(seed);
-  for (let k = 0; k < waves.length; k++) {
-    await expect(page.locator(`.bo[data-wave="${k}"][data-open="1"]`)).toBeVisible({ timeout: 10_000 });
-    if (waves[k].friendly) { await expect(page.locator(`.bo[data-wave="${k}"][data-open="1"]`)).toHaveCount(0, { timeout: 10_000 }); continue; }
-    await page.waitForTimeout(200);
-    await page.locator(`.bo-dir[data-dir="${waves[k].dir}"]`).dispatchEvent('pointerdown');
-  }
+  await page.evaluate((waves) => new Promise<void>((done) => {
+    let seen = -1, openAt = 0;
+    const step = () => {
+      const bo = document.querySelector<HTMLElement>('.bo');
+      if (!bo) return done();
+      const k = Number(bo.dataset.wave ?? -1);
+      if (bo.dataset.open === '1') {
+        if (k !== seen) { seen = k; openAt = performance.now(); }
+        else if (openAt && !waves[k].friendly && performance.now() - openAt > 220) { // 0.15초 안에 누르면 무효
+          openAt = 0; bo.querySelector(`.bo-dir[data-dir="${waves[k].dir}"]`)!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        }
+      }
+      requestAnimationFrame(step);
+    };
+    step();
+  }), makeWaves(seed).map((w) => ({ dir: w.dir, friendly: w.friendly })));
 }
 
 /** 쿨타임 테스트: 자기 시계로 쿨타임이 돌 때마다 누른다(화면의 게이지를 읽지 않는다). */
@@ -172,4 +216,17 @@ export async function playCommand(page: Page, seed: number) {
     for (const t of cmds[k].seq) await page.locator(`.cm-key[data-token="${t}"]`).dispatchEvent('pointerdown');
     void KEY;
   }
+}
+
+/** 순위 등록을 눌러, 서버가 입력 기록으로 다시 계산한 점수가 화면 점수와 같은지 본다. 이름 칸은 원래대로 돌려놓는다. */
+export async function expectServerAgrees(page: Page, score: number) {
+  const btn = page.locator('[data-submit-rank]'), nick = page.locator('#nick');
+  await expect(btn).toBeVisible({ timeout: 10_000 });
+  const before = await nick.inputValue(), stored = await page.evaluate(() => localStorage.getItem('mnd_nick'));
+  await nick.fill('검증봇');
+  await btn.click();
+  await expect(page.locator('#stage')).toHaveAttribute('data-rank-score', String(score), { timeout: 10_000 });
+  await expect(btn).toHaveText('순위 등록 완료');
+  await nick.fill(before);
+  await page.evaluate((v) => { if (v === null) localStorage.removeItem('mnd_nick'); else localStorage.setItem('mnd_nick', v); }, stored);
 }

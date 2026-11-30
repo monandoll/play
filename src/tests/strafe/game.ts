@@ -66,7 +66,7 @@ const game: GameModule = {
     function finish() {
       if (dead) return; dead = true;
       const s = summarize({ kills, misses, left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { kills, misses }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '잡은 표적', value: `${s.kills} / ${TARGETS}` }, { label: '빗나간 사격', value: `${misses}번 (-${misses * 10}점)` }, { label: '버틴 시간', value: `${(Math.min(t, DURATION_MS) / 1000).toFixed(1)}초` }, { label: '남은 목숨', value: `${Math.max(0, lives)}개` }] });
     }
     raf = requestAnimationFrame((now) => { last = now; tick(now); });

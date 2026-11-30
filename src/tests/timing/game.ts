@@ -57,7 +57,7 @@ const game: GameModule = {
 
     function finish() {
       const s = summarize({ errors, voids, left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { errors, voids }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '칼타이밍', value: `${s.perfect} / ${ROUNDS}` }, { label: '평균 오차', value: `${s.avgErrorPct}%` }] });
     }
 

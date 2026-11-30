@@ -56,7 +56,7 @@ const game: GameModule = {
     function finish() {
       if (dead) return; dead = true;
       const s = summarize({ values, early, ideal: idealCasts(cds, DURATION_MS), left: leave.left() });
-      ctx.onDone({ score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { values, early }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '스킬 사용', value: `${s.casts} / ${idealCasts(cds, DURATION_MS)}` }, { label: '칼같이 쓴 횟수', value: `${s.onTime}번` }, { label: '헛손질', value: `${s.early}번` }] });
     }
     raf = requestAnimationFrame((now) => { t0 = now; tick(now); });

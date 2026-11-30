@@ -42,6 +42,7 @@ main{padding-top:8px;padding-bottom:40px}
 .lede{font-size:16px;margin-top:12px;max-width:40em}
 .blink{animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{visibility:hidden}}
+[hidden]{display:none!important}
 .btn{appearance:none;border:2px solid var(--fg);background:var(--bg);color:var(--fg);font:700 14px/1.2 var(--px);padding:10px 14px;border-radius:0;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .btn:hover{background:var(--fg);color:var(--bg)}
 .btn:active{transform:translate(1px,1px)}
@@ -123,6 +124,12 @@ td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .more{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
 .toast{min-height:20px;font-size:13px;color:var(--green);margin:6px 0 0}
 .fine{font:400 12px/1.6 var(--sans);color:var(--dim);margin:6px 0 0}
+/* 순위표: 조건 고르기는 글자 버튼, 고른 것만 강조색 */
+.board-bar{display:flex;flex-wrap:wrap;gap:0 28px;margin:0 0 4px}
+.board-bar span{display:flex;gap:0 14px}
+.board-bar .btn[aria-pressed="true"]{color:var(--hl)}.board-bar .btn[aria-pressed="true"]::before{color:var(--hl)}
+.board td.empty{color:var(--dim)}
+.board tr.is-me td{font-weight:700;color:var(--hl)}
 details{border-bottom:1px solid var(--line);padding:10px 0}
 summary{cursor:pointer;font-weight:600}
 details p{margin:6px 0 0;color:var(--dim)}

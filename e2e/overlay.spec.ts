@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers';
 import { buildChallengeQuery } from '../src/lib/challenge';
 
 for (const [w, h] of [[1920, 1080], [1080, 1920]] as const) {

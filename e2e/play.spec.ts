@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers';
 import { SEED, start, playSapl, playReaction, playFlick, playTrack, playIff, playMinimap, playTiming, playBlackout, playCooldown, playTeamfight, playCommand, expectResult } from './helpers';
 
 test('사플 테스트 완주 → 점수·나이대 → 도전 링크 → 같은 문제로 비교', async ({ page }) => {

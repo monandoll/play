@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers';
 
 test('관리자 화면: 서버가 연결되지 않았으면 안내만 나온다', async ({ page }) => {
   await page.goto(`${(process.env.ADMIN_PATH || 'console').replace(/[^a-z0-9-]/gi, '')}/`);

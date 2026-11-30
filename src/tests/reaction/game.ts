@@ -55,8 +55,7 @@ const game: GameModule = {
 
     function finish() {
       const s = summarize({ times, mistakes, voids, left: leave.left() });
-      ctx.onDone({
-        score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
+      ctx.onDone({ raw: { times, mistakes, voids }, score: s.score, valid: s.valid, invalidReason: s.invalidReason, durationMs: performance.now() - started,
         stats: [{ label: '반응 중앙값', value: `${s.medianMs}ms` }, { label: '가장 빠른 판', value: `${s.bestMs}ms` }, { label: '실수', value: `${s.mistakes}번` }],
       });
     }
