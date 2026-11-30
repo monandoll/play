@@ -25,3 +25,27 @@ test('오버레이: 점수를 고친 주소는 표시하지 않는다', async ({
   await expect(page.locator('#ov')).toBeHidden();
   await expect(page.locator('#ov-empty')).toBeVisible();
 });
+
+test('방 순위 오버레이: 그 방의 상위 5명만, 투명 배경', async ({ page }) => {
+  let asked = '';
+  await page.route(/workers\.dev\/rank\?/, (route) => {
+    asked = route.request().url();
+    return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { rows: ['하나', '둘', '셋', '넷', '다섯', '여섯'].map((nick, i) => ({ nick, score: 900 - i * 50, at: 1 })) } });
+  });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('obs/?room=dolssam&t=minimap');
+  const rb = page.locator('#rb');
+  await expect(rb).toBeVisible();
+  await expect(rb).toContainText('dolssam 방 순위'); await expect(rb).toContainText('미니맵 기억');
+  await expect(rb.locator('li')).toHaveCount(5);
+  await expect(rb.locator('li').first()).toContainText('하나'); await expect(rb).not.toContainText('여섯');
+  expect(asked).toContain('room=dolssam'); expect(asked).toContain('input=all'); expect(asked).toContain('id=minimap');
+  await expect(page.locator('#ov-empty')).toBeHidden(); await expect(page.locator('#ov')).toBeHidden();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+});
+
+test('방 순위 오버레이: 방 이름이 형식에 안 맞으면 띄우지 않는다', async ({ page }) => {
+  await page.goto('obs/?room=BAD!&t=minimap');
+  await expect(page.locator('#rb')).toBeHidden();
+  await expect(page.locator('#ov-empty')).toBeVisible();
+});

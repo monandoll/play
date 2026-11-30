@@ -3,7 +3,7 @@ import type { GameModule, GameResult, Grade, GameStat } from './types';
 import { parseChallenge, buildChallengeQuery, type InputKind, type Challenge } from './challenge';
 import { randomSeed } from './rng';
 import { cleanNickname } from './nickname';
-import { classifySource } from './source';
+import { currentSource } from './source';
 import { track } from './events';
 import { drawCard } from './card';
 import { ageBand } from './age';
@@ -40,7 +40,9 @@ export function boot(stage: HTMLElement): void {
   const b: Boot = JSON.parse(stage.dataset.boot!);
   const multi = b.steps.length > 1;
   const challenge: Challenge | null = parseChallenge(new URLSearchParams(location.search), b.maxScore, b.id);
-  const src = classifySource(location.href, document.referrer);
+  const src = currentSource();
+  /** 스트리머 방. 방 링크로 들어왔거나, 같은 탭에서 방으로 들어온 뒤 다른 게임으로 넘어온 경우 */
+  const room = challenge?.room ?? (src.kind === 'room' ? src.detail : undefined);
   const base = { slug: b.id, source: src.kind, sourceDetail: src.detail };
   const ev = (name: Parameters<typeof track>[0], props: Parameters<typeof track>[1] = {}) => track(name, { ...base, ...props }, b.eventsEndpoint);
   let input: InputKind = matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse';
@@ -57,7 +59,7 @@ export function boot(stage: HTMLElement): void {
       v.hidden = false;
       v.innerHTML = `<b>${esc(challenge.nick ?? '상대')}</b> 님 기록 <b>${challenge.score}점</b>. 같은 문제로 붙습니다.`;
     } else if (v && challenge?.tampered) { v.hidden = false; v.textContent = '이 링크의 기록은 확인할 수 없어 버렸습니다(고쳐졌거나 예전 링크). 문제는 같은 것으로 시작합니다.'; v.dataset.tampered = '1'; }
-    else if (v && challenge) { v.hidden = false; v.textContent = '공유받은 문제로 시작합니다.'; }
+    else if (v && challenge) { v.hidden = false; v.textContent = challenge.room ? `${challenge.room} 방의 문제로 시작합니다. 끝나고 순위 등록을 누르면 이 방 순위표에 올라갑니다.` : '공유받은 문제로 시작합니다.'; }
     const start = $<HTMLButtonElement>(stage, '[data-start]');
     start.disabled = false;
     start.addEventListener('pointerdown', (e) => { input = e.pointerType === 'touch' ? 'touch' : 'mouse'; }, { once: true });
@@ -171,7 +173,7 @@ ${x.stats.map((s) => `<tr><th>${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`
     const toast = (m: string) => { $(stage, '[data-toast]').textContent = m; };
     const nickEl = $<HTMLInputElement>(stage, '#nick');
     const nick = () => { const c = cleanNickname(nickEl.value); if (c.ok) store.set('mnd_nick', c.value); return c.ok ? c.value : undefined; };
-    const link = () => `${b.pageUrl}?${buildChallengeQuery({ seed, score: x.score, nick: nick(), input, room: challenge?.room }, b.id)}`;
+    const link = () => `${b.pageUrl}?${buildChallengeQuery({ seed, score: x.score, nick: nick(), input, room }, b.id)}`;
     const text = () => `${b.title} ${x.score}점, 게임 나이대 ${age} (${headline}). 같은 문제로 붙어 보세요.`;
     const card = async () => drawCard({ site: b.siteName, siteUrl: b.siteUrl, title: b.title, score: x.score, maxScore: b.maxScore, grade: headline, rank: rankLetter(x.score, b.maxScore), age, line, stats: x.stats, nick: nick(), attempt: x.attempt, versus: vsText });
     const toBlob = async () => { const cv = await card(); return new Promise<Blob | null>((res) => cv.toBlob(res, 'image/png')); };
@@ -207,7 +209,7 @@ ${x.stats.map((s) => `<tr><th>${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`
       if (!n) { toast('순위에 올릴 이름을 NAME 칸에 적어 주세요.'); nickEl.focus(); return; }
       rankBtn.disabled = true;
       try {
-        const res = await fetch(`${b.apiBase.replace(/\/$/, '')}/rank`, { method: 'POST', body: JSON.stringify({ id: b.id, seed: t.seed, t: s.t, sig: s.sig, nick: n, input, room: challenge?.room ?? '', steps: t.steps }) });
+        const res = await fetch(`${b.apiBase.replace(/\/$/, '')}/rank`, { method: 'POST', body: JSON.stringify({ id: b.id, seed: t.seed, t: s.t, sig: s.sig, nick: n, input, room: room ?? '', steps: t.steps }) });
         const d: { score?: number; place?: number; error?: string } = await res.json().catch(() => ({}));
         if (res.status === 201) {
           rankBtn.textContent = '순위 등록 완료'; rankBtn.dataset.done = '1'; stage.dataset.rankScore = String(d.score);

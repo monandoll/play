@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { TESTS } from '../../tests/registry';
 import { BUNDLES } from '../../bundles/registry';
-import { SITE_NAME, absUrl } from '../../lib/site';
+import { SITE_NAME, API_BASE, absUrl } from '../../lib/site';
 const items = Object.fromEntries([...TESTS, ...BUNDLES].map((c) => [c.slug, { title: c.title, maxScore: c.maxScore, grades: c.grades.map((g) => ({ min: g.min, name: g.name })) }]));
 const siteUrl = absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$/, '');
 ---
@@ -13,6 +13,12 @@ const siteUrl = absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$
     <p class="ov-score"><span data-score></span><small>점</small></p>
     <p class="ov-age">게임 나이대 <b data-age></b> · <span data-grade></span></p>
     <p class="ov-cta">채팅창 링크로 <b>같은 문제</b>에 도전하세요</p>
+    <p class="ov-url">{siteUrl}</p>
+  </div>
+  <div class="ov rb" id="rb" data-api={API_BASE} hidden>
+    <p class="ov-top"><span data-rb-title></span></p>
+    <ol class="rb-list" data-rb-rows></ol>
+    <p class="ov-cta">채팅창 <b>방 링크</b>로 들어와 순위에 도전하세요</p>
     <p class="ov-url">{siteUrl}</p>
   </div>
   <p class="ov-empty" id="ov-empty">오버레이 주소가 완전하지 않아요. "방송에서 쓰기" 페이지에서 도전 링크를 넣어 다시 만들어 주세요.</p>
@@ -31,15 +37,22 @@ const siteUrl = absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$
   .ov-cta{font-size:1.3vw;margin-top:.7vw!important;padding-top:.6vw;border-top:.12vw solid var(--line)}
   .ov-cta b{color:var(--hl)}
   .ov-url{font-size:1.05vw;color:var(--dim)}
+  .rb-list{list-style:none;margin:.7vw 0 0;padding:0;font-size:1.9vw;line-height:1.5}
+  .rb-list li{display:flex;gap:1vw;align-items:baseline}
+  .rb-list .rb-n{width:1.4em;color:var(--dim)}.rb-list .rb-nick{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rb-list .rb-score{font-weight:700;font-variant-numeric:tabular-nums}
+  .rb-list li:first-child .rb-n,.rb-list li:first-child .rb-score{color:var(--hl)}
+  .rb-list .rb-none{color:var(--dim);font-size:1.4vw}
   .ov-empty{position:absolute;left:4vw;bottom:6vh;background:#eceef2;border:2px solid var(--fg);padding:16px 20px;max-width:520px}
   @media (orientation:portrait){
     .ov{left:6vw;right:6vw;bottom:8vh;padding:4vw 5vw;border-width:.5vw}
     .ov-top{font-size:4vw}.ov-nick,.ov-cta,.ov-age{font-size:3.2vw}.ov-age b{font-size:4.6vw}
+    .rb-list{font-size:5.4vw}.rb-list .rb-none{font-size:3.6vw}
     .ov-score{font-size:19vw}.ov-score small{font-size:3vw}.ov-url{font-size:2.8vw}
   }
 </style>
 <script>
-  import { parseChallenge } from '../../lib/challenge';
+  import { parseChallenge, ROOM_RE } from '../../lib/challenge';
   import { ageBand } from '../../lib/age';
   const ov = document.getElementById('ov')!;
   const items = JSON.parse(ov.dataset.items!);
@@ -52,5 +65,22 @@ const siteUrl = absUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$
     set('age', ageBand(c.score, it.maxScore));
     set('grade', (it.grades.find((g: { min: number }) => c.score! >= g.min) ?? it.grades[it.grades.length - 1]).name);
     ov.hidden = false; document.getElementById('ov-empty')!.hidden = true;
+  }
+  // 방 순위 오버레이: ?room=<방>&t=<게임>. 그 방의 상위 5명을 20초마다 새로 읽는다.
+  const rb = document.getElementById('rb')!, room = q.get('room') ?? '', api = (rb.dataset.api ?? '').replace(/\/$/, '');
+  if (it && api && ROOM_RE.test(room)) {
+    const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+    const rows = rb.querySelector('[data-rb-rows]')!;
+    rb.querySelector('[data-rb-title]')!.textContent = `${room} 방 순위 · ${it.title}`;
+    const load = async () => {
+      try {
+        const res = await fetch(`${api}/rank?id=${q.get('t')}&input=all&room=${room}`);
+        if (!res.ok) return;
+        const list: { nick: string; score: number }[] = ((await res.json()).rows ?? []).slice(0, 5);
+        rows.innerHTML = list.length ? list.map((x, i) => `<li><span class="rb-n">${i + 1}</span><span class="rb-nick">${esc(String(x.nick))}</span><span class="rb-score">${Number(x.score)}</span></li>`).join('') : '<li class="rb-none">아직 기록이 없습니다</li>';
+      } catch { /* 다음 차례에 다시 읽는다 */ }
+    };
+    rb.hidden = false; ov.hidden = true; document.getElementById('ov-empty')!.hidden = true;
+    void load(); setInterval(load, 20_000);
   }
 </script>

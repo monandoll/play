@@ -60,7 +60,7 @@ export default {
       const days = Math.min(90, Math.max(1, Number(url.searchParams.get('days')) || 14));
       const since = kstDay(now - (days - 1) * 86_400_000);
       const q = <T>(sql: string, ...b: unknown[]) => env.DB.prepare(sql).bind(...b).all<T>().then((r) => r.results);
-      const [byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent, live, ranks] = await Promise.all([
+      const [byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent, live, ranks, byCode, rankByRoom] = await Promise.all([
         q(`SELECT day, COUNT(DISTINCT who) AS visitors, SUM(name='visit') AS visits, SUM(name='start') AS starts, SUM(name='complete') AS completes, SUM(name='share') AS shares, COUNT(DISTINCT CASE WHEN streamer=1 THEN who END) AS streamer_visitors FROM events WHERE day >= ? GROUP BY day ORDER BY day DESC`, since),
         q(`SELECT slug, COUNT(DISTINCT who) AS visitors, SUM(name='start') AS starts, SUM(name='complete' AND valid=1) AS completes, SUM(name='share') AS shares, ROUND(AVG(CASE WHEN name='complete' AND valid=1 THEN score END)) AS avg_score, MAX(CASE WHEN name='complete' AND valid=1 THEN score END) AS top_score FROM events WHERE day >= ? GROUP BY slug ORDER BY starts DESC`, since),
         q(`SELECT source, detail, COUNT(DISTINCT who) AS visitors, COUNT(*) AS events FROM events WHERE day >= ? AND name='visit' GROUP BY source, detail ORDER BY visitors DESC LIMIT 40`, since),
@@ -71,8 +71,10 @@ export default {
         q(`SELECT at, who, name, slug, source, detail, input, score, valid, via, nick, country, device, streamer FROM events ORDER BY at DESC LIMIT 150`),
         q(`SELECT COUNT(DISTINCT who) AS visitors FROM events WHERE at > ?`, now - 5 * 60_000),
         q(`SELECT n, id, nick, score, input, room, who, at FROM ranks ORDER BY at DESC LIMIT 100`),
+        q(`SELECT source, detail, COUNT(DISTINCT who) AS visitors, SUM(name='start') AS starts, SUM(name='complete' AND valid=1) AS completes, SUM(name='share') AS shares, MAX(CASE WHEN name='complete' AND valid=1 THEN score END) AS top_score, MAX(at) AS last_at FROM events WHERE day >= ? AND source IN ('room','utm') GROUP BY source, detail ORDER BY last_at DESC LIMIT 80`, since),
+        q(`SELECT room, COUNT(*) AS ranks, COUNT(DISTINCT nick) AS names, MAX(score) AS top_score FROM ranks WHERE room IS NOT NULL AND at > ? GROUP BY room`, now - days * 86_400_000),
       ]);
-      return json({ now, today, days, live: (live[0] as { visitors: number } | undefined)?.visitors ?? 0, byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent, ranks }, 200, origin);
+      return json({ now, today, days, live: (live[0] as { visitors: number } | undefined)?.visitors ?? 0, byDay, byGame, bySource, byCountry, byDevice, streamers, nicks, recent, ranks, byCode, rankByRoom }, 200, origin);
     }
 
     if (url.pathname === '/admin/rank/delete' && req.method === 'POST') {
@@ -120,9 +122,11 @@ export default {
       return json({ ok: true, score, place: (above?.n ?? 0) + 1 }, 201, origin);
     }
     if (url.pathname === '/rank' && req.method === 'GET') {
-      const id = url.searchParams.get('id') ?? '', input = url.searchParams.get('input') === 'touch' ? 'touch' : 'mouse';
+      const id = url.searchParams.get('id') ?? '', want = url.searchParams.get('input');
+      // input=all: 마우스·터치를 합쳐 본다(방 순위 오버레이). '%'는 LIKE로 둘 다 잡는다
+      const input = want === 'touch' ? 'touch' : want === 'all' ? '%' : 'mouse';
       const room = url.searchParams.get('room'), since = url.searchParams.get('period') === 'week' ? now - 7 * 86_400_000 : 0;
-      const cols = 'SELECT nick, MAX(score) AS score, MIN(at) AS at FROM ranks WHERE id = ? AND input = ? AND at > ?', tail = ' GROUP BY nick ORDER BY score DESC, at ASC LIMIT 50';
+      const cols = 'SELECT nick, MAX(score) AS score, MIN(at) AS at FROM ranks WHERE id = ? AND input LIKE ? AND at > ?', tail = ' GROUP BY nick ORDER BY score DESC, at ASC LIMIT 50';
       const st = room ? env.DB.prepare(cols + ' AND room = ?' + tail).bind(id, input, since, room) : env.DB.prepare(cols + tail).bind(id, input, since);
       return json({ rows: (await st.all()).results }, 200, origin);
     }

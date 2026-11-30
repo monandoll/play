@@ -16,20 +16,20 @@ export const SEED = 4242;
  */
 const cors = { 'access-control-allow-origin': '*' };
 async function installRankServer(context: BrowserContext) {
-  const rows: { id: string; input: string; nick: string; score: number; at: number }[] = [];
+  const rows: { id: string; input: string; nick: string; score: number; at: number; room: string | null }[] = [];
   await context.route(/workers\.dev\/e$/,(route) => route.fulfill({ status: 201, headers: cors, json: { ok: true } }));
   await context.route(/workers\.dev\/session$/,(route) => route.fulfill({ status: 200, headers: cors, json: { t: Date.now() - 20 * 60_000, sig: 'a'.repeat(32) } }));
   await context.route(/workers\.dev\/rank(\?.*)?$/,async (route) => {
     const req = route.request();
     if (req.method() === 'GET') {
       const q = new URL(req.url()).searchParams;
-      return route.fulfill({ status: 200, headers: cors, json: { rows: rows.filter((x) => x.id === q.get('id') && x.input === q.get('input')).sort((a, b) => b.score - a.score) } });
+      return route.fulfill({ status: 200, headers: cors, json: { rows: rows.filter((x) => x.id === q.get('id') && (q.get('input') === 'all' || x.input === q.get('input')) && (!q.get('room') || x.room === q.get('room'))).sort((a, b) => b.score - a.score) } });
     }
     const v = validateSubmission(JSON.parse(req.postData() ?? 'null'));
     if (!v.ok) return route.fulfill({ status: 400, headers: cors, json: { error: v.reason } });
     const score = rescoreAny(v.value.id, v.value.seed, v.value.steps, Date.now() - v.value.t);
     if (score === null) { console.log('[rank] 서버 재계산 거부', v.value.id, JSON.stringify(v.value.steps).slice(0, 400)); return route.fulfill({ status: 400, headers: cors, json: { error: 'record' } }); }
-    rows.push({ id: v.value.id, input: v.value.input, nick: v.value.nick, score, at: Date.now() });
+    rows.push({ id: v.value.id, input: v.value.input, nick: v.value.nick, score, at: Date.now(), room: v.value.room });
     return route.fulfill({ status: 201, headers: cors, json: { ok: true, score, place: 1 } });
   });
 }

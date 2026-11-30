@@ -4,6 +4,7 @@ import { TESTS } from '../../tests/registry';
 import { BUNDLES } from '../../bundles/registry';
 import { SITE_NAME, url, absUrl } from '../../lib/site';
 const obsBase = absUrl('/obs/', Astro.site);
+const roomGames = [...BUNDLES.map((b) => ({ slug: b.slug, title: b.title, duration: b.duration, url: absUrl(`/d/${b.slug}/`, Astro.site) })), ...TESTS.map((t) => ({ slug: t.slug, title: t.title, duration: t.duration, url: absUrl(`/t/${t.slug}/`, Astro.site) }))];
 ---
 <Base title={`방송에서 쓰기 — 스트리머 대 시청자, OBS 오버레이 | ${SITE_NAME}`} description="스트리머가 한 판 하고 도전 링크를 채팅창에 올리면 시청자가 같은 문제로 붙습니다. OBS 브라우저 소스용 투명 오버레이(1920x1080, 1080x1920)를 만드는 방법." path="/streamer/">
   <p class="path"><span><a href={url('/')}>GAME SELECT</a> › 방송에서 쓰기</span><span></span></p>
@@ -27,6 +28,25 @@ const obsBase = absUrl('/obs/', Astro.site);
     <li><strong>소리는 전부 직접 합성.</strong> 음원이나 게임 효과음을 쓰지 않아 다시보기와 클립에 저작권 문제가 생기지 않습니다.</li>
   </ul>
 
+  <h2 id="room">방 만들기: 우리 방 순위표</h2>
+  <p>방 이름을 정하고 게임을 고르면 <strong>방 링크</strong>가 나옵니다. 이 링크로 들어온 사람은 모두 같은 문제를 풀고, 끝나고 <strong>순위 등록</strong>을 누르면 그 방 순위표에 올라갑니다. 스트리머도 같은 링크로 한 판 하면 시청자와 한 표에서 겨루게 됩니다.</p>
+  <div class="field"><label for="room-name">방 이름</label><input id="room-name" maxlength="16" autocomplete="off" placeholder="영문 소문자·숫자 3~16자 (예: dolssam)"></div>
+  <div class="field"><label for="room-game">게임</label><select id="room-game" data-games={JSON.stringify(roomGames)}>{roomGames.map((g) => <option value={g.slug}>{g.title} ({g.duration})</option>)}</select></div>
+  <p class="toast" id="room-msg" role="status"></p>
+  <table>
+    <thead><tr><th>쓰는 곳</th><th>주소</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>채팅창·고정 댓글</td><td><code id="room-link">방 이름을 적으면 나옵니다</code></td><td><button class="btn text" type="button" id="room-copy" disabled>복사</button></td></tr>
+      <tr><td>OBS 방 순위(상위 5명)</td><td><code id="room-obs">방 이름을 적으면 나옵니다</code></td><td><button class="btn text" type="button" id="room-obs-copy" disabled>복사</button></td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>방에는 로그인도 비밀번호도 없습니다. 방 이름을 아는 사람은 누구나 기록을 올릴 수 있으니, 다른 사람과 겹치지 않을 이름으로 정하세요.</li>
+    <li>순위표의 점수는 서버가 입력 기록으로 다시 계산한 값입니다. 화면의 점수만 고쳐서는 순위에 오르지 않습니다.</li>
+    <li>같은 탭에서 다른 게임으로 넘어가도 방은 유지됩니다. 다만 문제는 방 링크를 만든 게임에서만 모두 같습니다.</li>
+    <li>OBS 방 순위 주소는 브라우저 소스에 넣습니다. 배경은 투명하고 20초마다 새로 읽습니다.</li>
+  </ul>
+
   <h2 id="overlay">OBS 오버레이 만들기</h2>
   <p>복사한 도전 링크를 아래에 붙여 넣으면 오버레이 주소가 나옵니다. OBS에서 <strong>소스 추가 → 브라우저</strong>를 고르고 그 주소를 넣으세요. 배경은 투명합니다.</p>
   <div class="field"><label for="in">도전 링크</label><input id="in" placeholder="https://…/t/sapl/?s=…&p=…" autocomplete="off" data-obs-base={obsBase}></div>
@@ -41,12 +61,34 @@ const obsBase = absUrl('/obs/', Astro.site);
   <p>오버레이에는 테스트 이름, 스트리머 점수, 게임 나이대, "채팅창 링크로 같은 문제에 도전하세요" 문구가 나옵니다.</p>
 
   <h2>자주 묻는 질문</h2>
-  <details><summary>시청자 순위표도 있나요?</summary><p>아직 없습니다. 지금은 도전 링크로 스트리머 점수와 1:1 비교만 됩니다. 방별 순위표는 준비 중이며, 열리면 이 페이지에 적겠습니다.</p></details>
+  <details><summary>시청자 순위표도 있나요?</summary><p>있습니다. 위의 <a href="#room">방 만들기</a>에서 방 링크를 만들어 채팅창에 올리면, 그 링크로 들어온 사람들의 순위표가 따로 생깁니다. 도전 링크는 스트리머 점수와의 1:1 비교용이고, 방 링크는 여럿이 한 표에서 겨루는 용도입니다.</p></details>
   <details><summary>사플 테스트를 방송 소리로 시청자가 같이 풀 수 있나요?</summary><p>방송이 스테레오로 나가면 좌우는 전달됩니다. 앞뒤 단서는 송출 과정에서 약해질 수 있습니다. 정확히 붙으려면 도전 링크로 각자 풀게 하세요.</p></details>
   <details><summary>비용이 있나요?</summary><p>없습니다. 허락을 구할 필요도 없습니다. 방송, 영상, 클립에 자유롭게 쓰세요.</p></details>
-  <details><summary>점수를 조작할 수 있지 않나요?</summary><p>도전 링크의 점수는 주소에 들어 있는 값이라 고칠 수 있습니다. 그래서 방송에서는 화면에 찍힌 결과가 기준입니다. 서버에서 검증하는 순위표는 따로 준비 중입니다.</p></details>
+  <details><summary>점수를 조작할 수 있지 않나요?</summary><p>도전 링크의 점수에는 서명이 붙어 있어서 주소의 숫자를 고치면 "확인할 수 없는 기록"으로 버려집니다. 순위표는 한 단계 더 나아가, 서버가 입력 기록으로 점수를 다시 계산합니다. 다만 브라우저에서 도는 게임이라 대신 눌러 주는 프로그램까지 막지는 못합니다. 방송에서는 화면에 찍힌 결과를 기준으로 삼는 것이 가장 확실합니다.</p></details>
 </Base>
 <script>
+  import { cleanRoom, buildRoomLink } from '../../lib/room';
+  // 방 만들기
+  const nameEl = document.getElementById('room-name') as HTMLInputElement, gameEl = document.getElementById('room-game') as HTMLSelectElement;
+  const games: { slug: string; url: string }[] = JSON.parse(gameEl.dataset.games!);
+  const roomMsg = document.getElementById('room-msg')!, linkEl = document.getElementById('room-link')!, obsEl = document.getElementById('room-obs')!;
+  const copyBtns = [document.getElementById('room-copy') as HTMLButtonElement, document.getElementById('room-obs-copy') as HTMLButtonElement];
+  const EMPTY = '방 이름을 적으면 나옵니다';
+  function makeRoom() {
+    const room = cleanRoom(nameEl.value), g = games.find((x) => x.slug === gameEl.value)!;
+    copyBtns.forEach((b) => (b.disabled = !room));
+    if (!room) { linkEl.textContent = obsEl.textContent = EMPTY; roomMsg.textContent = nameEl.value.trim() ? '방 이름은 영문 소문자와 숫자로 3~16자여야 해요.' : ''; return; }
+    linkEl.textContent = buildRoomLink(g.url, room, g.slug);
+    obsEl.textContent = `${document.getElementById('in')!.dataset.obsBase}?room=${room}&t=${g.slug}`;
+    roomMsg.textContent = `${room} 방 링크를 만들었어요.`;
+  }
+  nameEl.addEventListener('input', makeRoom); gameEl.addEventListener('change', makeRoom);
+  copyBtns.forEach((b, i) => b.addEventListener('click', async () => {
+    const text = (i === 0 ? linkEl : obsEl).textContent ?? '';
+    try { await navigator.clipboard.writeText(text); roomMsg.textContent = i === 0 ? '방 링크를 복사했어요. 채팅창이나 고정 댓글에 붙여 넣으세요.' : '방 순위 오버레이 주소를 복사했어요. OBS 브라우저 소스에 넣으세요.'; }
+    catch { roomMsg.textContent = '복사가 막혀 있어요. 주소를 길게 눌러 직접 복사하세요.'; }
+  }));
+
   const input = document.getElementById('in') as HTMLInputElement;
   const msg = document.getElementById('msg')!, outH = document.getElementById('out-h')!, outV = document.getElementById('out-v')!;
   input.addEventListener('input', () => {

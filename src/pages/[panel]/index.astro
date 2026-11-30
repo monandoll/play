@@ -26,6 +26,9 @@ const titles = Object.fromEntries([...TESTS, ...BUNDLES].map((c) => [c.slug, c.t
       <h2>스트리머 신호가 있는 접속</h2>
       <p class="fine">방송 플랫폼(치지직·SOOP·유튜브·트위치)에서 넘어왔거나, 스트리머용 코드·방 코드가 붙은 접속입니다. 신호일 뿐 신원 확인은 아닙니다. 방송 중 링크를 누른 시청자도 여기에 잡힙니다.</p>
       <div class="adm-scroll"><table id="t-streamers"></table></div>
+      <h2>코드·방별</h2>
+      <p class="fine">코드 링크(<code>utm_source=s07</code>처럼 스트리머마다 다르게 준 주소)나 방 링크로 들어온 사람들의 숫자입니다. 어느 스트리머에게 어느 코드를 줬는지는 <code>docs/marketing/tracking.md</code>에 적습니다. 같은 탭에서 다른 게임으로 넘어간 뒤의 시작·완료도 여기에 붙습니다.</p>
+      <div class="adm-scroll"><table id="t-codes"></table></div>
       <h2>닉네임을 남긴 사람</h2>
       <p class="fine">결과 화면에서 닉네임을 적고 도전 링크를 만들거나 공유한 경우에만 남습니다.</p>
       <div class="adm-scroll"><table id="t-nicks"></table></div>
@@ -87,7 +90,9 @@ const titles = Object.fromEntries([...TESTS, ...BUNDLES].map((c) => [c.slug, c.t
       $('top').innerHTML = [['지금(5분 안)', d.live, true], ['오늘 방문자', today.visitors ?? 0], ['오늘 시작', today.starts ?? 0], ['오늘 완료', today.completes ?? 0], ['오늘 공유', today.shares ?? 0], ['오늘 스트리머 신호', today.streamer_visitors ?? 0, true], [`${d.days}일 완료 합계`, sum('completes')]].map(([k, v, hl]) => `<div><dt>${k}</dt><dd class="${hl ? 'hl' : ''}">${v}</dd></div>`).join('');
       table('t-streamers', ['마지막 접속', '경로', '한 게임', '완료', '최고 점수', '닉네임', '국가', '기기', '기록 수'], d.streamers, (r) => [time(Number(r.last_at)), src(String(r.source), String(r.detail)), esc(String(r.games ?? '').split(',').filter(Boolean).map(game).join(', ')) || '—', Number(r.completes ?? 0), r.top_score ?? '—', esc(r.nick) || '—', esc(r.country) || '—', esc(r.device), Number(r.events)]);
       table('t-nicks', ['닉네임', '마지막 공유', '공유 수', '게임', '최고 점수'], d.nicks, (r) => [esc(r.nick), time(Number(r.last_at)), Number(r.shares), esc(String(r.games ?? '').split(',').map(game).join(', ')), r.top_score ?? '—']);
-      table('t-ranks', ['시각', '게임', '이름', '점수', '입력', '방 코드', '방문자', ''], d.ranks ?? [], (r) => [time(Number(r.at)), esc(game(String(r.id))), esc(r.nick), Number(r.score), r.input === 'touch' ? '터치' : '마우스', esc(r.room) || '—', esc(r.who).slice(0, 6), `<button class="btn text" type="button" data-del="${Number(r.n)}" data-label="${esc(r.nick)} ${Number(r.score)}점">삭제</button>`]);
+      const roomRanks = new Map<string, Row>(((d.rankByRoom ?? []) as Row[]).map((r) => [String(r.room), r]));
+      table('t-codes', ['종류', '코드·방 이름', '방문자', '시작', '완료', '공유', '순위 등록', '등록한 이름 수', '최고 점수', '마지막 접속'], d.byCode ?? [], (r) => { const k = r.source === 'room' ? roomRanks.get(String(r.detail)) : undefined; return [r.source === 'room' ? '방' : '코드 링크', esc(r.detail), Number(r.visitors), Number(r.starts), Number(r.completes), Number(r.shares), k ? Number(k.ranks) : r.source === 'room' ? 0 : '—', k ? Number(k.names) : r.source === 'room' ? 0 : '—', r.top_score ?? '—', time(Number(r.last_at))]; }, () => 'is-streamer');
+      table('t-ranks',['시각', '게임', '이름', '점수', '입력', '방 코드', '방문자', ''], d.ranks ?? [], (r) => [time(Number(r.at)), esc(game(String(r.id))), esc(r.nick), Number(r.score), r.input === 'touch' ? '터치' : '마우스', esc(r.room) || '—', esc(r.who).slice(0, 6), `<button class="btn text" type="button" data-del="${Number(r.n)}" data-label="${esc(r.nick)} ${Number(r.score)}점">삭제</button>`]);
       table('t-days',['날짜', '방문자', '방문', '시작', '완료', '공유', '스트리머 신호'], d.byDay, (r) => [esc(r.day), Number(r.visitors), Number(r.visits), Number(r.starts), Number(r.completes), Number(r.shares), Number(r.streamer_visitors)]);
       table('t-games', ['게임', '방문자', '시작', '완료', '완주율', '공유', '평균 점수', '최고 점수'], d.byGame, (r) => [esc(game(String(r.slug))), Number(r.visitors), Number(r.starts), Number(r.completes), Number(r.starts) ? `${Math.round((Number(r.completes) / Number(r.starts)) * 100)}%` : '—', Number(r.shares), r.avg_score ?? '—', r.top_score ?? '—']);
       table('t-sources', ['경로', '방문자', '방문 수'], d.bySource, (r) => [src(String(r.source), String(r.detail)), Number(r.visitors), Number(r.events)], (r) => (r.source === 'stream' || r.source === 'room' ? 'is-streamer' : ''));

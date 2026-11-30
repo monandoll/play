@@ -46,10 +46,10 @@ const pct = (m: number) => Math.round(m * c.maxScore);
   <h2 id="rank">순위표</h2>
   <div class="board" data-board data-api={API_BASE} data-id={c.slug}>
     <p class="board-bar">
-      <span role="group" aria-label="기간"><button class="btn text" type="button" data-period="all" aria-pressed="true">전체</button><button class="btn text" type="button" data-period="week" aria-pressed="false">최근 7일</button></span>
+      <span role="group" aria-label="범위" data-scope-group hidden><button class="btn text" type="button" data-scope="room" aria-pressed="true">이 방</button><button class="btn text" type="button" data-scope="all" aria-pressed="false">모든 방</button></span>
+      <span role="group" aria-label="기간"><button class="btn text" type="button" data-period="all" aria-pressed="true">전체 기간</button><button class="btn text" type="button" data-period="week" aria-pressed="false">최근 7일</button></span>
       <span role="group" aria-label="입력 방식"><button class="btn text" type="button" data-input="mouse" aria-pressed="true">마우스·키보드</button><button class="btn text" type="button" data-input="touch" aria-pressed="false">터치</button></span>
     </p>
-    <p class="fine" data-room hidden></p>
     <table><thead><tr><th>순위</th><th>이름</th><th>점수</th><th>올린 날</th></tr></thead>
       <tbody data-rows><tr><td class="empty" colspan="4">순위표를 불러오는 중입니다.</td></tr></tbody></table>
     <p class="fine">한 판 끝내고 결과 화면에서 이름을 적은 뒤 <strong>순위 등록</strong>을 누르면 올라갑니다. 순위표의 점수는 브라우저가 보낸 값이 아니라 서버가 입력 기록으로 다시 계산한 값입니다. 같은 이름은 가장 높은 기록 한 줄만 보입니다.</p>
