@@ -7,7 +7,7 @@
 | 1 | 직접 해 보고 게임별로 "쉽다/어렵다/불가능"과 대략의 점수를 알려 준다 | 난이도는 계산으로만 점검했다(`src/lib/difficulty.test.ts`). 사람 손에 맞는지는 모른다 |
 | 2 | 헤드폰으로 사플 테스트와 암전 서바이벌을 해 본다(PC, 아이폰, 안드로이드) | 발소리가 그럴듯한지, 앞뒤가 구분되는지, 적·아군 소리가 가려지는지, 아이폰에서 소리가 나는지 |
 | 3 | 효과음 크기와 느낌을 확인한다 | 들어 볼 수 없어서 음량을 감으로 정했다 |
-| 4 | 이전 커밋 기록에 남은 스트리머 메일 주소를 지울지 정한다 | 최신 파일에서는 가렸지만 기록에 남아 있다. 지우려면 강제 푸시가 필요하다 |
+| 4 | (기록 삭제는 끝, 2026-12-01) 남은 일: GitHub 지원팀에 `monandoll/play`의 "참조되지 않는 옛 커밋과 캐시 삭제"를 요청할지 정한다 | 브랜치 기록에서는 지웠지만 옛 커밋 번호로는 GitHub가 정리할 때까지 열린다. 요청은 계정 주인만 할 수 있다(https://support.github.com/request → Remove sensitive data) |
 | 5 | (끝) Google Search Console 등록·소유 확인·sitemap 제출 완료(2026-11-30). 며칠 뒤 Sitemaps 화면에서 상태가 "성공"으로 바뀌었는지 본다 | [measurement-log.md](measurement-log.md) |
 | 6 | (끝) 네이버 서치어드바이저 등록·소유확인·sitemap 제출 완료(2026-11-30). 며칠 뒤 "리포트"에서 수집 현황을 본다 | [measurement-log.md](measurement-log.md) |
 | 7 | `monandoll.github.io` 루트 저장소 robots.txt에 `Sitemap: https://monandoll.github.io/play/sitemap-index.xml` 추가 승인 | robots.txt는 도메인 루트 것만 읽힌다 |
